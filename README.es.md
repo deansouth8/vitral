@@ -26,7 +26,7 @@ Vitral habla con la pantalla directamente por USB, vive en la bandeja de Windows
 la mantiene prendida. Trae un editor de temas para poner un GIF, un video o una
 foto detrás de las temperaturas de tu CPU y tu GPU.
 
-<p align="center"><img src="docs/editor.png" alt="El editor de temas de Vitral: las capas a la izquierda, la vista en vivo de la pantalla al centro con las temperaturas de CPU y GPU sobre un fondo animado, y los ajustes de la capa a la derecha" width="860"></p>
+<p align="center"><img src="docs/editor-fork.jpg" alt="Editor de temas de Vitral con capas de reloj, CPU y GPU, galería de temas, vista en vivo y barra de carrusel en el centro" width="860"></p>
 
 ## Qué hace
 

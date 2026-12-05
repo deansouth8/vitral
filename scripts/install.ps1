@@ -60,8 +60,14 @@ if (-not $Silent -and [string]::IsNullOrWhiteSpace($InstallDir)) {
 
     $ansDesk = Read-Host "Create a Desktop shortcut? [Y/n]"
     $createDesktop = ($ansDesk -notmatch '^[Nn]')
+
+    $ansThemes = Read-Host "Download optional stock 640x480 TRCC themes into Vitral now? [y/N]"
+    $downloadThemes = ($ansThemes -match '^[Yy]')
 } elseif ([string]::IsNullOrWhiteSpace($InstallDir)) {
     $InstallDir = $defaultDir
+    $downloadThemes = $false
+} else {
+    $downloadThemes = $false
 }
 
 $InstallDir = [System.IO.Path]::GetFullPath($InstallDir)
@@ -83,8 +89,8 @@ if (-not [string]::Equals($srcFull, $dstFull, [System.StringComparison]::Ordinal
     Copy-Item -Path (Join-Path $sourceDir "*") -Destination $InstallDir -Recurse -Force
 }
 
-# Ensure uninstall helper is present inside install folder
-foreach ($helper in @("uninstall.ps1", "Uninstall-Vitral.bat")) {
+# Ensure uninstall & theme-downloader helpers are present inside install folder
+foreach ($helper in @("uninstall.ps1", "Uninstall-Vitral.bat", "download-stock-themes.ps1", "Download-Themes.bat")) {
     $helperSrc = Join-Path $scriptRoot $helper
     if (Test-Path $helperSrc) {
         $helperDst = Join-Path $InstallDir $helper
@@ -140,6 +146,17 @@ if ($installService -and (Test-Path $serviceBin)) {
         }
     } catch {
         Write-Warning "Skipped CPU sensor service setup: $($_.Exception.Message). You can enable it later inside Vitral."
+    }
+}
+
+if ($downloadThemes) {
+    $dlScript = Join-Path $InstallDir "download-stock-themes.ps1"
+    if (Test-Path $dlScript) {
+        try {
+            & $dlScript
+        } catch {
+            Write-Warning "Theme download skipped: $($_.Exception.Message). You can run Download-Themes.bat later."
+        }
     }
 }
 

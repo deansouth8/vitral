@@ -26,7 +26,7 @@ directly over USB, lives in the Windows system tray and keeps it on. It comes wi
 a theme editor so you can put a GIF, a video or a photo behind your CPU and GPU
 temperatures.
 
-<p align="center"><img src="docs/editor.png" alt="Vitral's theme editor: layers on the left, the live screen preview in the middle with CPU and GPU temperatures over an animated background, and the layer settings on the right" width="860"></p>
+<p align="center"><img src="docs/editor-fork.jpg" alt="Vitral theme editor with Layers (Clock, GPU, CPU, Background), Theme Gallery access, live 640x480 screen preview, and the NZXT-style Carousel rotation bar" width="860"></p>
 
 ## Features
 
@@ -90,6 +90,13 @@ If you want to install Vitral to a custom folder (e.g., `D:\Apps\Vitral`) on ano
 2. Double-click **`Install-Vitral.bat`** (or run `.\install.ps1 -InstallDir "D:\Apps\Vitral"` in PowerShell).
 3. Choose your target folder, keep **Start with Windows** and the **CPU sensor service** enabled, and Vitral installs there, creates Start Menu/Desktop shortcuts, registers automatic startup, and launches immediately.
 4. To remove a custom-location install later, run **`Uninstall-Vitral.bat`** inside your install folder (your saved themes in `%APPDATA%\Vitral` are preserved).
+
+### Optional: On-Demand Stock 640×480 Themes
+
+To keep the repository and installers lightweight and GPL-clean, Thermalright's stock cloud animations are **not** bundled directly—instead, both `Vitral-win-Setup.exe` (inside `%LOCALAPPDATA%\Vitral\current\`) and `Vitral-win-Portable.zip` include **`Download-Themes.bat`** (`download-stock-themes.ps1`):
+
+- Double-click **`Download-Themes.bat`** (or answer **Y** during `Install-Vitral.bat` setup) to pick categories (*Gallery, Tech, HUD, Light, Nature*, or *All 288*) and import them straight into Vitral's **Theme Gallery** with your active CPU/GPU overlay layout.
+- Uses PowerShell + `ffmpeg` (no Python required; offers one-click `winget` install if `ffmpeg` isn't installed yet).
 
 Requires Windows 10 or 11 (64-bit) and WebView2, which ships with Windows 11. No
 Zadig or extra drivers: Windows already binds WinUSB to the screen.
