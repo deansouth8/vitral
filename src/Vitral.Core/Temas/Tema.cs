@@ -20,6 +20,17 @@ public enum TipoFondo
     Color,
     Imagen,
     Animacion,
+    Reloj,
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter<EstiloFondoReloj>))]
+public enum EstiloFondoReloj
+{
+    Cronografo,
+    Orbital,
+    Radar,
+    Minimal,
+    Matriz,
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<AjusteFondo>))]
@@ -40,6 +51,8 @@ public sealed record Fondo
     public AjusteFondo Ajuste { get; init; } = AjusteFondo.Cubrir;
     public Marco? Marco { get; init; }
     public float RadioMarco { get; init; }
+    public EstiloFondoReloj EstiloReloj { get; init; } = EstiloFondoReloj.Cronografo;
+    public string ColorAcento { get; init; } = "#6ea8ff";
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<Alineacion>))]

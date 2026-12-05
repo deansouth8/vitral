@@ -52,7 +52,26 @@ public static class Escena
         ArgumentNullException.ThrowIfNull(lienzo);
         ArgumentNullException.ThrowIfNull(tema);
         ArgumentNullException.ThrowIfNull(fondo);
-        lienzo.Clear(SKColor.Parse(tema.Fondo.Color));
+        var colorFondo = SKColor.Parse(tema.Fondo.Color);
+        lienzo.Clear(colorFondo);
+        if (tema.Fondo.Tipo == TipoFondo.Reloj)
+        {
+            var marcoReloj = tema.Fondo.Marco ?? new Marco(0, 0, tema.Ancho, tema.Alto);
+            var areaReloj = new SKRect(marcoReloj.X, marcoReloj.Y, marcoReloj.X + marcoReloj.Ancho, marcoReloj.Y + marcoReloj.Alto);
+            lienzo.Save();
+            if (tema.Fondo.RadioMarco > 0)
+            {
+                using var redondeado = new SKRoundRect(areaReloj, tema.Fondo.RadioMarco);
+                lienzo.ClipRoundRect(redondeado, antialias: true);
+            }
+            else
+            {
+                lienzo.ClipRect(areaReloj);
+            }
+            RelojAnimado.Dibujar(lienzo, areaReloj, tema.Fondo.EstiloReloj, colorFondo, SKColor.Parse(tema.Fondo.ColorAcento), DateTime.Now);
+            lienzo.Restore();
+            return;
+        }
         var imagen = fondo.Imagen(cuadro);
         if (imagen is null)
         {

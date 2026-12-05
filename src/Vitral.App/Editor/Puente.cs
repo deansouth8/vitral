@@ -189,7 +189,14 @@ internal sealed class Puente : IDisposable
         }
         _nucleo.PausarCarruselPorEdicion();
         var tema = SerializadorTemas.Leer(json);
-        tema = tema with { Fondo = tema.Fondo with { Tipo = _edicion.Tema.Fondo.Tipo, Archivo = _edicion.Tema.Fondo.Archivo } };
+        var tipoSeguro = tema.Fondo.Tipo switch
+        {
+            TipoFondo.Reloj => TipoFondo.Reloj,
+            TipoFondo.Color => TipoFondo.Color,
+            _ => _edicion.Tema.Fondo.Tipo is TipoFondo.Imagen or TipoFondo.Animacion ? _edicion.Tema.Fondo.Tipo : TipoFondo.Color,
+        };
+        var archivoSeguro = tipoSeguro is TipoFondo.Imagen or TipoFondo.Animacion ? _edicion.Tema.Fondo.Archivo : null;
+        tema = tema with { Fondo = tema.Fondo with { Tipo = tipoSeguro, Archivo = archivoSeguro } };
         _edicion = _edicion with { Tema = tema };
         _pendiente = tema;
         _nucleo.Motor.UsarTema(tema, _edicion.Carpeta);

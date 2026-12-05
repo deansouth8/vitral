@@ -6,11 +6,12 @@ import { useT, type Clave } from "../i18n";
 import { enviar } from "../puente/puente";
 import type { TemaResumen } from "../puente/tipos";
 
-type Categoria = "todas" | "propios" | "comunidad" | "gallery" | "tech" | "hud" | "light" | "nature" | "static";
+type Categoria = "todas" | "propios" | "relojes" | "comunidad" | "gallery" | "tech" | "hud" | "light" | "nature" | "static";
 
 const ORDEN_CATEGORIAS: { id: Categoria; clave: Clave }[] = [
   { id: "todas", clave: "temas.cat.todas" },
   { id: "propios", clave: "temas.cat.propios" },
+  { id: "relojes", clave: "temas.cat.relojes" },
   { id: "comunidad", clave: "temas.cat.comunidad" },
   { id: "gallery", clave: "temas.cat.gallery" },
   { id: "tech", clave: "temas.cat.tech" },
@@ -25,6 +26,7 @@ const itemMenu = "flex cursor-default items-center rounded-control px-2.5 py-1.5
 export function categoriaDe(t: TemaResumen): Exclude<Categoria, "todas"> {
   const id = t.id.toLowerCase();
   const nombre = t.nombre.toLowerCase();
+  if (id.startsWith("clockface-") || nombre.startsWith("clockface ")) return "relojes";
   if (id.startsWith("comm-") || nombre.startsWith("community ")) return "comunidad";
   if (id.startsWith("trcc-static-") || nombre.startsWith("static ")) return "static";
   if (id.startsWith("trcc-a") || nombre.startsWith("gallery ")) return "gallery";
@@ -51,6 +53,7 @@ export function GaleriaTemas() {
     const mapa: Record<Categoria, number> = {
       todas: temas.length,
       propios: 0,
+      relojes: 0,
       comunidad: 0,
       gallery: 0,
       tech: 0,

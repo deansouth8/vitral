@@ -55,7 +55,8 @@ temperatures.
 
 ### Added in This Fork
 
-- **Theme Gallery.** Full-window modal gallery with category tabs (*All, Custom, Community, Gallery, Tech, HUD, Light, Nature, Static*), instant search, large lazy-loaded 4:3 thumbnails, and a compact sidebar strip so hundreds of themes stay fast and organized.
+- **Theme Gallery.** Full-window modal gallery with category tabs (*All, Custom, Clockfaces, Community, Gallery, Tech, HUD, Light, Nature, Static*), instant search, large lazy-loaded 4:3 thumbnails, and a compact sidebar strip so hundreds of themes stay fast and organized.
+- **Animated Clockfaces.** Live 25 fps procedural clockface backgrounds rendered natively with SkiaSharp (*Chronograph, Orbital, Radar, Swiss Minimal, Cyber Ring*) synced to real time—with customizable accent & background colors, full layout frame support, Carousel compatibility, and full overlay layer support (CPU/GPU temps, Digital Clock, Text, and Gauges right on top).
 - **Carousel Rotation.** NZXT-style Carousel bar right in the center panel: pick themes from the Theme Gallery (including repeats), set the rotation interval (`5s`–`5m`), reorder or remove slots, and toggle rotation on. Persists in `ajustes.json` and keeps rotating in the tray and after Windows restarts.
 - **Digital Clock Layer.** Dedicated Clock layer alongside Sensor, Text, and Gauge with 12h/24h format, optional seconds & date, all 8 bundled fonts, sizing, alignment, color, dark backdrop, and readability contrast check.
 - **Smooth Stutter-Free Animations.** Moved `VitralSensores` named-pipe polling onto a dedicated background thread so 1-second hardware sensor reads never pause or hitch animated themes.

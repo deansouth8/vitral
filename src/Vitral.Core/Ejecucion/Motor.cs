@@ -106,7 +106,7 @@ public sealed class Motor : IDisposable
             _carpeta = carpeta;
             _marcaFondo = marca;
             _cuadro = 0;
-            _proximoCuadro = _reloj.Milisegundos + _fondo.DuracionMs(0);
+            _proximoCuadro = _reloj.Milisegundos + (tema.Fondo.Tipo == TipoFondo.Reloj ? 40 : _fondo.DuracionMs(0));
         }
         _tema = tema;
         _firma = null;
@@ -292,7 +292,22 @@ public sealed class Motor : IDisposable
 
     private void Avanzar(long ahora)
     {
-        if (_pausado || _fondo.Cantidad <= 1 || ahora < _proximoCuadro)
+        if (_pausado)
+        {
+            return;
+        }
+        if (_tema.Fondo.Tipo == TipoFondo.Reloj)
+        {
+            if (ahora < _proximoCuadro)
+            {
+                return;
+            }
+            var duracionReloj = ModoLento ? CuadroModoLentoMs : 40;
+            _cuadro = (_cuadro + 1) % 1000;
+            _proximoCuadro = ahora - _proximoCuadro > 1000 ? ahora + duracionReloj : _proximoCuadro + duracionReloj;
+            return;
+        }
+        if (_fondo.Cantidad <= 1 || ahora < _proximoCuadro)
         {
             return;
         }
@@ -374,7 +389,7 @@ public sealed class Motor : IDisposable
         if (alguienMira)
         {
             siguiente = Math.Min(siguiente, _proximaLectura);
-            if (!_pausado && _fondo.Cantidad > 1)
+            if (!_pausado && (_fondo.Cantidad > 1 || _tema.Fondo.Tipo == TipoFondo.Reloj))
             {
                 siguiente = Math.Min(siguiente, _proximoCuadro);
             }

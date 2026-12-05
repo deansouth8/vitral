@@ -60,17 +60,19 @@ public static class ValidadorTemas
     private static Fondo NormalizarFondo(Fondo fondo, int ancho, int alto)
     {
         var archivo = ArchivoSeguro(fondo.Archivo);
-        var tipo = fondo.Tipo != TipoFondo.Color && archivo is null ? TipoFondo.Color : fondo.Tipo;
+        var tipo = fondo.Tipo is TipoFondo.Imagen or TipoFondo.Animacion && archivo is null ? TipoFondo.Color : fondo.Tipo;
         var marco = NormalizarMarco(fondo.Marco, ancho, alto);
         var lado = marco is null ? Math.Min(ancho, alto) : Math.Min(marco.Ancho, marco.Alto);
         return fondo with
         {
             Tipo = tipo,
             Color = Color(fondo.Color, "#0d0f14"),
-            Archivo = tipo == TipoFondo.Color ? null : archivo,
+            Archivo = tipo is TipoFondo.Imagen or TipoFondo.Animacion ? archivo : null,
             Ajuste = Enum.IsDefined(fondo.Ajuste) ? fondo.Ajuste : AjusteFondo.Cubrir,
             Marco = marco,
             RadioMarco = Limitar(fondo.RadioMarco, 0, lado / 2),
+            EstiloReloj = Enum.IsDefined(fondo.EstiloReloj) ? fondo.EstiloReloj : EstiloFondoReloj.Cronografo,
+            ColorAcento = Color(fondo.ColorAcento, "#6ea8ff"),
         };
     }
 

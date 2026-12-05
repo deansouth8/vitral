@@ -53,6 +53,14 @@ foto detrás de las temperaturas de tu CPU y tu GPU.
 - **Se actualiza solo.** Las versiones nuevas se descargan por detrás y se instalan
   la próxima vez que abres Vitral.
 
+### Añadido en este fork
+
+- **Galería de temas.** Modal a pantalla completa con pestañas por categoría (*Todos, Propios, Relojes, Comunidad, Gallery, Tech, HUD, Light, Nature, Estáticos*), buscador instantáneo, miniaturas 4:3 y tira compacta en la barra lateral.
+- **Relojes animados.** Fondos de reloj procedurales en tiempo real a 25 fps (*Cronógrafo, Orbital, Radar, Minimalista, Cyber Ring*) con color de acento personalizable, compatibles con capas encima (CPU/GPU, reloj digital, texto, medidores) y con el Carrusel.
+- **Carrusel.** Barra estilo NZXT en el panel central para rotar temas automáticamente cada `5s`–`5m`, persistente en `ajustes.json` incluso con el editor cerrado y al iniciar Windows.
+- **Capa de reloj digital.** Reloj en vivo 12h/24h con segundos y fecha opcionales, 8 fuentes y control de contraste.
+- **Correcciones e instaladores.** Lectura de sensores en segundo plano sin pausas en animaciones, deduplicación de sensores duplicados de NVIDIA, recarga correcta al cambiar de tema, inicio automático con Windows e instalador a carpeta personalizada (`Install-Vitral.bat` y `Download-Themes.bat`).
+
 ## Vitral y TRCC
 
 | | TRCC | Vitral |

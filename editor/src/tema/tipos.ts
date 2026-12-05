@@ -2,7 +2,8 @@ export type Alineacion = "Izquierda" | "Centro" | "Derecha";
 export type FormatoValor = "Corto" | "Detallado";
 export type FormatoReloj = "Hora12" | "Hora24";
 export type EstiloMedidor = "Anillo" | "Barra";
-export type TipoFondo = "Color" | "Imagen" | "Animacion";
+export type TipoFondo = "Color" | "Imagen" | "Animacion" | "Reloj";
+export type EstiloFondoReloj = "Cronografo" | "Orbital" | "Radar" | "Minimal" | "Matriz";
 export type AjusteFondo = "Cubrir" | "Contener" | "Estirar";
 export type PosicionEtiqueta = "Encima" | "Debajo" | "Lado";
 export type Distribucion = "Completa" | "MarcoIzquierda" | "MarcoArriba" | "MarcoCentrado" | "SoloDatos";
@@ -85,6 +86,8 @@ export interface Fondo {
   ajuste: AjusteFondo;
   marco: Marco | null;
   radioMarco: number;
+  estiloReloj?: EstiloFondoReloj;
+  colorAcento?: string;
 }
 
 export interface Tema {
