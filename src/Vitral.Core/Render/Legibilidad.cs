@@ -21,6 +21,7 @@ public static class Legibilidad
         {
             CapaSensor s => (s.Color, s.Velo, s.Tamano),
             CapaTexto t => (t.Color, t.Velo, t.Tamano),
+            CapaReloj r => (r.Color, r.Velo, r.Tamano),
             _ => (string.Empty, false, 0f),
         };
         var caja = capa is null ? null : Escena.Medir(capa, entrada);

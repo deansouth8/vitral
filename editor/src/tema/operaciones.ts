@@ -1,4 +1,4 @@
-import type { Capa, CapaMedidor, CapaSensor, CapaTexto, SensorInfo, Tema, TipoCapa } from "./tipos";
+import type { Capa, CapaMedidor, CapaReloj, CapaSensor, CapaTexto, SensorInfo, Tema, TipoCapa } from "./tipos";
 
 export const COLORES = [
   { nombre: "Hueso", valor: "#f4efe6" },
@@ -25,7 +25,7 @@ export function crearCapa(
   tipo: TipoCapa,
   tema: Tema,
   sensores: readonly SensorInfo[],
-  nombres: Record<TipoCapa, string> = { sensor: "Sensor", texto: "Texto", medidor: "Medidor" },
+  nombres: Record<TipoCapa, string> = { sensor: "Sensor", texto: "Texto", medidor: "Medidor", reloj: "Reloj" },
 ): Capa {
   const id = nuevoId(tema.capas.map((c) => c.id));
   const base = { id, visible: true, x: Math.round(tema.ancho / 2), y: Math.round(tema.alto / 3) };
@@ -84,6 +84,22 @@ export function crearCapa(
         fuente: "barlow",
         mostrarValor: true,
         formato: "Corto",
+      };
+      return capa;
+    }
+    case "reloj": {
+      const capa: CapaReloj = {
+        ...base,
+        tipo: "reloj",
+        nombre: nombres.reloj,
+        formato: "Hora12",
+        mostrarSegundos: false,
+        mostrarFecha: false,
+        tamano: 64,
+        color: "#f4efe6",
+        fuente: "barlow",
+        alineacion: "Centro",
+        velo: false,
       };
       return capa;
     }

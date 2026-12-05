@@ -16,7 +16,7 @@ export interface Estado {
   legibilidad: { capaId: string | null; contraste: number; suficiente: boolean } | null;
   ajustes: AjustesVitral;
   modelos: ModeloElegible[];
-  dialogo: "ajustes" | "nuevo" | null;
+  dialogo: "ajustes" | "nuevo" | "galeria" | "galeria-carrusel" | null;
   seleccion: string | null;
   guardado: "guardado" | "pendiente";
   error: string | null;
@@ -44,6 +44,7 @@ const inicial: Estado = {
     arranque: false,
     trccArrancaSolo: false,
     version: "",
+    carrusel: { activo: false, pausado: false, segundos: 10, temas: [], indice: -1 },
     lector: { incluido: false, activo: false, version: null, desactualizado: false },
     actualizacion: { instalado: false, nueva: null, revisando: false },
   },

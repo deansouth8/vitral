@@ -3,6 +3,20 @@ using Vitral.Core.Render;
 
 namespace Vitral.Core;
 
+public sealed record AjustesCarrusel
+{
+    public bool Activo { get; init; }
+    public int Segundos { get; init; } = 10;
+    public IReadOnlyList<string> Temas { get; init; } = [];
+
+    public AjustesCarrusel Normalizado() => new()
+    {
+        Activo = Activo,
+        Segundos = Math.Clamp(Segundos, 3, 3600),
+        Temas = (Temas ?? []).Where(Vitral.Core.Temas.AlmacenTemas.EsIdValido).Take(50).ToList(),
+    };
+}
+
 public sealed record Ajustes
 {
     public string? TemaActivo { get; init; }
@@ -15,6 +29,8 @@ public sealed record Ajustes
 
     public string Idioma { get; init; } = "auto";
 
+    public AjustesCarrusel Carrusel { get; init; } = new();
+
     public AjustesSalida Salida => new AjustesSalida(Brillo, Rotacion).Normalizado();
 
     public Ajustes Normalizado() => this with
@@ -24,6 +40,7 @@ public sealed record Ajustes
         TemaActivo = Temas.AlmacenTemas.EsIdValido(TemaActivo) ? TemaActivo : null,
         ModeloForzado = Dispositivo.Catalogo.PorClave(ModeloForzado) is null ? null : ModeloForzado,
         Idioma = Idioma is "es" or "en" ? Idioma : "auto",
+        Carrusel = (Carrusel ?? new AjustesCarrusel()).Normalizado(),
     };
 }
 

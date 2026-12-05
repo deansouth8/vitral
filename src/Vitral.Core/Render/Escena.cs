@@ -1,3 +1,4 @@
+using System.Globalization;
 using SkiaSharp;
 using Vitral.Core.Medios;
 using Vitral.Core.Sensores;
@@ -35,6 +36,7 @@ public static class Escena
                 CapaSensor s => DibujarSensor(lienzo, s, e),
                 CapaTexto t => DibujarTexto(lienzo, t),
                 CapaMedidor m => DibujarMedidor(lienzo, m, e),
+                CapaReloj r => DibujarReloj(lienzo, r),
                 _ => null,
             };
             if (caja is not null)
@@ -108,6 +110,11 @@ public static class Escena
                 {
                     using var linea = new LineaTexto(t.Texto, Tipografia.Etiquetas(t.Fuente), t.Tamano);
                     return CajaTexto(t, linea);
+                }
+            case CapaReloj r:
+                {
+                    using var linea = new LineaTexto(TextoReloj(r, DateTime.Now), Tipografia.Cifras(r.Fuente), r.Tamano);
+                    return CajaReloj(r, linea);
                 }
             default:
                 return null;
@@ -197,6 +204,38 @@ public static class Escena
 
     private static CajaCapa CajaTexto(CapaTexto t, LineaTexto linea) =>
         new(t.Id, LineaTexto.Izquierda(t.X, linea.Ancho, t.Alineacion), t.Y, linea.Ancho, linea.AltoMayuscula);
+
+    public static string TextoReloj(CapaReloj r, DateTime ahora)
+    {
+        ArgumentNullException.ThrowIfNull(r);
+        var cultura = CultureInfo.CurrentCulture;
+        var patronHora = (r.Formato, r.MostrarSegundos) switch
+        {
+            (FormatoReloj.Hora24, true) => "HH:mm:ss",
+            (FormatoReloj.Hora24, false) => "HH:mm",
+            (_, true) => "h:mm:ss tt",
+            (_, false) => "h:mm tt",
+        };
+        var hora = ahora.ToString(patronHora, cultura);
+        return r.MostrarFecha ? $"{hora} · {ahora.ToString("MMM d", cultura)}" : hora;
+    }
+
+    private static CajaCapa DibujarReloj(SKCanvas lienzo, CapaReloj r)
+    {
+        var texto = TextoReloj(r, DateTime.Now);
+        using var linea = new LineaTexto(texto, Tipografia.Cifras(r.Fuente), r.Tamano);
+        var caja = CajaReloj(r, linea);
+        if (r.Velo)
+        {
+            DibujarVelo(lienzo, caja, r.Tamano);
+        }
+        using var pintura = new SKPaint { IsAntialias = true, Color = SKColor.Parse(r.Color) };
+        linea.Dibujar(lienzo, caja.X, r.Y + linea.AltoMayuscula, pintura);
+        return caja;
+    }
+
+    private static CajaCapa CajaReloj(CapaReloj r, LineaTexto linea) =>
+        new(r.Id, LineaTexto.Izquierda(r.X, linea.Ancho, r.Alineacion), r.Y, linea.Ancho, linea.AltoMayuscula);
 
     private static CajaCapa DibujarMedidor(SKCanvas lienzo, CapaMedidor m, EntradaEscena e)
     {

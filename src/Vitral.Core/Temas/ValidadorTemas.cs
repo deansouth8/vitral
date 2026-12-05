@@ -125,6 +125,14 @@ public static class ValidadorTemas
                 Alineacion = Enum.IsDefined(t.Alineacion) ? t.Alineacion : Alineacion.Izquierda,
             },
             CapaMedidor m => NormalizarMedidor(m),
+            CapaReloj r => r with
+            {
+                Formato = Enum.IsDefined(r.Formato) ? r.Formato : FormatoReloj.Hora12,
+                Tamano = Limitar(r.Tamano, 8, 400),
+                Color = Color(r.Color, "#f4efe6"),
+                Fuente = Render.Fuentes.Normalizar(r.Fuente),
+                Alineacion = Enum.IsDefined(r.Alineacion) ? r.Alineacion : Alineacion.Centro,
+            },
             _ => baseNormal,
         };
     }

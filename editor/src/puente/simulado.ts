@@ -49,6 +49,7 @@ export function canalSimulado(): Canal {
     arranque: true,
     trccArrancaSolo: true,
     version: "0.1.2",
+    carrusel: { activo: false, pausado: false, segundos: 10, temas: [], indice: -1 },
     lector: { incluido: true, activo: false, version: null, desactualizado: false },
     actualizacion: { instalado: true, nueva: null, revisando: false },
   };
@@ -118,7 +119,11 @@ export function canalSimulado(): Canal {
         continue;
       }
       const sensor = capa.tipo === "sensor" ? sensores.find((s) => s.id === capa.sensorId) : null;
-      const texto = capa.tipo === "sensor" ? textoSensor(valores[capa.sensorId], sensor?.tipo ?? "Otro", capa.formato) : capa.texto;
+      const texto = capa.tipo === "sensor"
+        ? textoSensor(valores[capa.sensorId], sensor?.tipo ?? "Otro", capa.formato)
+        : capa.tipo === "reloj"
+          ? new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: capa.mostrarSegundos ? "2-digit" : undefined, hour12: capa.formato === "Hora12" })
+          : capa.texto;
       const etiqueta = capa.tipo === "sensor" ? capa.etiqueta : "";
       ctx.font = `600 ${capa.tamano}px "Barlow Semi Condensed", sans-serif`;
       const ancho = ctx.measureText(texto).width;

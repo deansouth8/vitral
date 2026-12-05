@@ -1,4 +1,4 @@
-import { IconCheck, IconSettings } from "@tabler/icons-react";
+import { IconCheck, IconLayoutGrid, IconSettings } from "@tabler/icons-react";
 import { cambiar, editarTema, useEstado } from "../estado/tienda";
 import { useT, type Clave } from "../i18n";
 import { enviar } from "../puente/puente";
@@ -47,6 +47,14 @@ export function Barra() {
         className="h-8 w-56 rounded-control border border-transparent bg-transparent px-2 text-[14px] font-semibold text-texto outline-none hover:border-borde focus-visible:border-acento"
       />
       <span className="text-texto-3" aria-live="polite">{guardado === "guardado" ? t("barra.guardado") : t("barra.guardando")}</span>
+      <button
+        type="button"
+        onClick={() => cambiar({ dialogo: "galeria" })}
+        className="flex h-8 items-center gap-1.5 rounded-control border border-borde px-2.5 text-[12px] font-medium text-texto-2 hover:border-borde-fuerte hover:bg-realce hover:text-texto"
+      >
+        <IconLayoutGrid size={15} aria-hidden />
+        {t("temas.galeria")}
+      </button>
 
       {error && (
         <button type="button" onClick={() => cambiar({ error: null })} className="ml-4 truncate rounded-control bg-[#3a1f1c] px-2.5 py-1 text-peligro" title={t("barra.cerrarAviso")}>

@@ -72,10 +72,18 @@ public enum PosicionEtiqueta
     Lado,
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter<FormatoReloj>))]
+public enum FormatoReloj
+{
+    Hora12,
+    Hora24,
+}
+
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "tipo")]
 [JsonDerivedType(typeof(CapaSensor), "sensor")]
 [JsonDerivedType(typeof(CapaTexto), "texto")]
 [JsonDerivedType(typeof(CapaMedidor), "medidor")]
+[JsonDerivedType(typeof(CapaReloj), "reloj")]
 public abstract record Capa
 {
     public string Id { get; init; } = Guid.NewGuid().ToString("N")[..8];
@@ -124,4 +132,16 @@ public sealed record CapaMedidor : Capa
     public string Fuente { get; init; } = "barlow";
     public bool MostrarValor { get; init; } = true;
     public FormatoValor Formato { get; init; } = FormatoValor.Corto;
+}
+
+public sealed record CapaReloj : Capa
+{
+    public FormatoReloj Formato { get; init; } = FormatoReloj.Hora12;
+    public bool MostrarSegundos { get; init; }
+    public bool MostrarFecha { get; init; }
+    public float Tamano { get; init; } = 64;
+    public string Color { get; init; } = "#f4efe6";
+    public string Fuente { get; init; } = "barlow";
+    public Alineacion Alineacion { get; init; } = Alineacion.Centro;
+    public bool Velo { get; init; }
 }

@@ -4,7 +4,7 @@ import { useT } from "../../i18n";
 import { textoSensor } from "../../tema/formato";
 import { FUENTES } from "../../tema/fuentes";
 import { actualizarCapa } from "../../tema/operaciones";
-import type { Alineacion, Capa, CapaMedidor, CapaSensor, CapaTexto, FormatoValor, PosicionEtiqueta } from "../../tema/tipos";
+import type { Alineacion, Capa, CapaMedidor, CapaReloj, CapaSensor, CapaTexto, FormatoReloj, FormatoValor, PosicionEtiqueta } from "../../tema/tipos";
 import { SelectorColor } from "../ui/Color";
 import { Campo, CampoNumero, CampoTexto, Casilla, Deslizador, Segmentos } from "../ui/Controles";
 import { BuscadorSensor } from "./BuscadorSensor";
@@ -71,7 +71,7 @@ function ComoSeMuestra({ capa, onCambio }: { capa: CapaSensor | CapaMedidor; onC
   );
 }
 
-export function Legibilidad({ capa }: { capa: CapaSensor | CapaTexto }) {
+export function Legibilidad({ capa }: { capa: CapaSensor | CapaTexto | CapaReloj }) {
   const t = useT();
   const medida = useEstado((e) => (e.legibilidad?.capaId === capa.id ? e.legibilidad : null));
   const cambiar = useCambiar(capa);
@@ -142,6 +142,31 @@ export function CamposTexto({ capa }: { capa: CapaTexto }) {
       <CampoTexto etiqueta={t("inspector.texto")} valor={capa.texto} onCambio={(texto) => cambiar({ texto })} />
       <SelectorFuente etiqueta={t("inspector.fuente")} valor={capa.fuente} muestra="Aa" onCambio={(fuente) => cambiar({ fuente })} />
       <Deslizador etiqueta={t("inspector.tamano")} valor={capa.tamano} min={10} max={200} unidad=" px" onCambio={(tamano) => cambiar({ tamano })} />
+      <Alinear valor={capa.alineacion} onCambio={(alineacion) => cambiar({ alineacion })} />
+      <SelectorColor etiqueta={t("inspector.color")} valor={capa.color} onCambio={(color) => cambiar({ color })} />
+      <Legibilidad capa={capa} />
+    </>
+  );
+}
+
+export function CamposReloj({ capa }: { capa: CapaReloj }) {
+  const t = useT();
+  const cambiar = useCambiar(capa);
+  return (
+    <>
+      <Segmentos<FormatoReloj>
+        etiqueta={t("reloj.formato")}
+        valor={capa.formato}
+        onCambio={(formato) => cambiar({ formato })}
+        opciones={[
+          { valor: "Hora12", texto: t("reloj.12h") },
+          { valor: "Hora24", texto: t("reloj.24h") },
+        ]}
+      />
+      <Casilla etiqueta={t("reloj.segundos")} marcada={capa.mostrarSegundos} onCambio={(mostrarSegundos) => cambiar({ mostrarSegundos })} />
+      <Casilla etiqueta={t("reloj.fecha")} marcada={capa.mostrarFecha} onCambio={(mostrarFecha) => cambiar({ mostrarFecha })} />
+      <SelectorFuente etiqueta={t("inspector.fuente")} valor={capa.fuente} muestra="12:34" onCambio={(fuente) => cambiar({ fuente })} />
+      <Deslizador etiqueta={t("inspector.tamano")} valor={capa.tamano} min={14} max={220} unidad=" px" onCambio={(tamano) => cambiar({ tamano })} />
       <Alinear valor={capa.alineacion} onCambio={(alineacion) => cambiar({ alineacion })} />
       <SelectorColor etiqueta={t("inspector.color")} valor={capa.color} onCambio={(color) => cambiar({ color })} />
       <Legibilidad capa={capa} />

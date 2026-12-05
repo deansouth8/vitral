@@ -9,7 +9,7 @@ import type { AjusteFondo, Capa, Distribucion } from "../../tema/tipos";
 import { SelectorColor } from "../ui/Color";
 import { CampoTexto, Deslizador, Segmentos, Selector } from "../ui/Controles";
 import { ID_FONDO } from "../PanelCapas";
-import { CamposMedidor, CamposSensor, CamposTexto } from "./Campos";
+import { CamposMedidor, CamposReloj, CamposSensor, CamposTexto } from "./Campos";
 
 function CamposFondo() {
   const t = useT();
@@ -160,7 +160,12 @@ export function CamposPantalla() {
 function claveLegibilidad(capa: Capa | null): string | null {
   if (!capa || capa.tipo === "medidor") return null;
   const etiqueta = capa.tipo === "sensor" ? `${capa.etiqueta}|${capa.tamanoEtiqueta}|${capa.posicionEtiqueta}|${capa.fuenteEtiqueta}` : "";
-  return `${capa.color}|${capa.velo}|${capa.tamano}|${capa.x}|${capa.y}|${capa.fuente}|${etiqueta}|${capa.tipo === "texto" ? capa.texto : capa.sensorId}`;
+  const extra = capa.tipo === "texto"
+    ? capa.texto
+    : capa.tipo === "reloj"
+      ? `${capa.formato}|${capa.mostrarSegundos}|${capa.mostrarFecha}`
+      : capa.sensorId;
+  return `${capa.color}|${capa.velo}|${capa.tamano}|${capa.x}|${capa.y}|${capa.fuente}|${etiqueta}|${extra}`;
 }
 
 export function Inspector() {
@@ -191,6 +196,7 @@ export function Inspector() {
             {capa.tipo === "sensor" && <CamposSensor capa={capa} />}
             {capa.tipo === "texto" && <CamposTexto capa={capa} />}
             {capa.tipo === "medidor" && <CamposMedidor capa={capa} />}
+            {capa.tipo === "reloj" && <CamposReloj capa={capa} />}
           </>
         ) : (
           <p className="text-texto-3">{t("inspector.vacio")}</p>

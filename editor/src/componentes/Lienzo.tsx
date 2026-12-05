@@ -4,6 +4,7 @@ import { pegar, type Guia } from "../lienzo/guias";
 import { actualizarCapa, conTamano, moverCapa, tamanoDe } from "../tema/operaciones";
 import type { Caja } from "../tema/tipos";
 import { useT } from "../i18n";
+import { Carrusel } from "./Carrusel";
 import { LineaTiempo } from "./LineaTiempo";
 import { accionesDeCapa, ID_FONDO } from "./PanelCapas";
 
@@ -165,9 +166,10 @@ export function Lienzo() {
         </div>
       </div>
       <LineaTiempo />
-      <p className="px-4 pb-3 text-[12px] text-texto-3">
+      <p className="px-4 pb-2 text-[12px] text-texto-3">
         {t("lienzo.ayuda")}
       </p>
+      <Carrusel />
     </main>
   );
 }

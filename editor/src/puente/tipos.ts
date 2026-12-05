@@ -24,6 +24,14 @@ export interface TemaResumen {
 
 export type Idioma = "auto" | "es" | "en";
 
+export interface CarruselVitral {
+  activo: boolean;
+  pausado: boolean;
+  segundos: number;
+  temas: string[];
+  indice: number;
+}
+
 export interface AjustesVitral {
   brillo: number;
   rotacion: number;
@@ -34,6 +42,7 @@ export interface AjustesVitral {
   arranque: boolean;
   trccArrancaSolo: boolean;
   version: string;
+  carrusel: CarruselVitral;
   lector: { incluido: boolean; activo: boolean; version: string | null; desactualizado: boolean };
   actualizacion: { instalado: boolean; nueva: string | null; revisando: boolean };
 }
@@ -85,4 +94,6 @@ export type HaciaVitral =
   | { tipo: "lector.instalar" }
   | { tipo: "trcc.desactivar" }
   | { tipo: "actualizacion.buscar" }
-  | { tipo: "actualizacion.aplicar" };
+  | { tipo: "actualizacion.aplicar" }
+  | { tipo: "carrusel.cambiar"; activo?: boolean; segundos?: number; temas?: string[] }
+  | { tipo: "carrusel.reanudar" };

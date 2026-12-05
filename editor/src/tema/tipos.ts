@@ -1,5 +1,6 @@
 export type Alineacion = "Izquierda" | "Centro" | "Derecha";
 export type FormatoValor = "Corto" | "Detallado";
+export type FormatoReloj = "Hora12" | "Hora24";
 export type EstiloMedidor = "Anillo" | "Barra";
 export type TipoFondo = "Color" | "Imagen" | "Animacion";
 export type AjusteFondo = "Cubrir" | "Contener" | "Estirar";
@@ -55,7 +56,19 @@ export interface CapaMedidor extends CapaBase {
   formato: FormatoValor;
 }
 
-export type Capa = CapaSensor | CapaTexto | CapaMedidor;
+export interface CapaReloj extends CapaBase {
+  tipo: "reloj";
+  formato: FormatoReloj;
+  mostrarSegundos: boolean;
+  mostrarFecha: boolean;
+  tamano: number;
+  color: string;
+  fuente: string;
+  alineacion: Alineacion;
+  velo: boolean;
+}
+
+export type Capa = CapaSensor | CapaTexto | CapaMedidor | CapaReloj;
 export type TipoCapa = Capa["tipo"];
 
 export interface Marco {

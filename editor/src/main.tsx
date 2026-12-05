@@ -2,6 +2,7 @@ import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { Ajustes } from "./componentes/Ajustes";
 import { Barra } from "./componentes/Barra";
+import { GaleriaTemas } from "./componentes/GaleriaTemas";
 import { Inspector } from "./componentes/inspector/Inspector";
 import { Lienzo } from "./componentes/Lienzo";
 import { NuevoTema } from "./componentes/NuevoTema";
@@ -28,6 +29,7 @@ function App() {
       <Inspector />
       <Ajustes />
       <NuevoTema />
+      <GaleriaTemas />
     </div>
   );
 }

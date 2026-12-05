@@ -33,6 +33,8 @@ public sealed class Motor : IDisposable
 
     private Tema _tema = new();
     private IFondoCargado _fondo = new FondoColor();
+    private string _carpeta = string.Empty;
+    private long _marcaFondo;
     private Dictionary<string, TipoSensor> _tipos = [];
     private HashSet<string> _sensoresDelTema = [];
     private AjustesSalida _salida = AjustesSalida.PorDefecto;
@@ -95,11 +97,14 @@ public sealed class Motor : IDisposable
 
     public void UsarTema(Tema tema, string carpeta) => Encolar(() =>
     {
-        if (tema.Fondo != _tema.Fondo)
+        var marca = MarcaFondo(tema.Fondo, carpeta);
+        if (tema.Fondo != _tema.Fondo || !string.Equals(carpeta, _carpeta, StringComparison.OrdinalIgnoreCase) || marca != _marcaFondo)
         {
             var nuevo = Fondos.Cargar(tema.Fondo, carpeta);
             _fondo.Dispose();
             _fondo = nuevo;
+            _carpeta = carpeta;
+            _marcaFondo = marca;
             _cuadro = 0;
             _proximoCuadro = _reloj.Milisegundos + _fondo.DuracionMs(0);
         }
@@ -225,6 +230,16 @@ public sealed class Motor : IDisposable
 
     private void AvisarInteres() => _sensores.Interes(_vistaPrevia ? null : _sensoresDelTema);
 
+    private static long MarcaFondo(Fondo fondo, string carpeta)
+    {
+        if (fondo.Tipo == TipoFondo.Color || ValidadorTemas.ArchivoSeguro(fondo.Archivo) is not { } archivo)
+        {
+            return 0;
+        }
+        var ruta = Path.Combine(carpeta, archivo);
+        return File.Exists(ruta) ? File.GetLastWriteTimeUtc(ruta).Ticks : 0;
+    }
+
     private static HashSet<string> SensoresUsados(Tema tema) => tema.Capas
         .Where(c => c.Visible)
         .Select(c => c switch
@@ -294,6 +309,15 @@ public sealed class Motor : IDisposable
         {
             var valor = _lectura.Valor(id);
             partes.Append(valor is { } v ? Math.Round(v, 1).ToString(CultureInfo.InvariantCulture) : "-").Append('|');
+        }
+        DateTime? ahoraReloj = null;
+        foreach (var capa in _tema.Capas)
+        {
+            if (capa is CapaReloj { Visible: true } reloj)
+            {
+                ahoraReloj ??= DateTime.Now;
+                partes.Append(Escena.TextoReloj(reloj, ahoraReloj.Value)).Append('|');
+            }
         }
         return partes.ToString();
     }

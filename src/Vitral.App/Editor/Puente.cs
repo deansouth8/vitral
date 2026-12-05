@@ -168,6 +168,7 @@ internal sealed class Puente : IDisposable
     private void Abrir(string id)
     {
         GuardarPendiente();
+        _nucleo.PausarCarruselPorEdicion();
         AbrirGuardado(_nucleo.Temas.Intentar(id) ?? throw new KeyNotFoundException("Ese tema ya no existe."));
     }
 
@@ -186,6 +187,7 @@ internal sealed class Puente : IDisposable
         {
             return;
         }
+        _nucleo.PausarCarruselPorEdicion();
         var tema = SerializadorTemas.Leer(json);
         tema = tema with { Fondo = tema.Fondo with { Tipo = _edicion.Tema.Fondo.Tipo, Archivo = _edicion.Tema.Fondo.Archivo } };
         _edicion = _edicion with { Tema = tema };

@@ -107,6 +107,7 @@ public sealed class SensoresLhm : IFuenteSensores
         {
             Agregar(hardware, hardware, lista);
         }
+        lista = lista.DistinctBy(e => e.Info.Id, StringComparer.Ordinal).ToList();
         _entradas = lista;
         _porId = lista.ToDictionary(e => e.Info.Id, StringComparer.Ordinal);
         _agrupacion = Agregados.Agrupar(lista.Select(e => e.Info).ToList());

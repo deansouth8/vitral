@@ -1,6 +1,7 @@
 import {
   IconArrowDown,
   IconArrowUp,
+  IconClock,
   IconCopy,
   IconEye,
   IconEyeOff,
@@ -17,7 +18,7 @@ import { agregarCapa, borrarCapa, crearCapa, duplicarCapa, moverEnOrden } from "
 import type { Capa, TipoCapa } from "../tema/tipos";
 import { TusTemas } from "./TusTemas";
 
-const ICONOS = { sensor: IconTemperature, texto: IconTypography, medidor: IconGauge } as const;
+const ICONOS = { sensor: IconTemperature, texto: IconTypography, medidor: IconGauge, reloj: IconClock } as const;
 
 export const ID_FONDO = "__fondo";
 
@@ -27,7 +28,13 @@ function Fila({ capa }: { capa: Capa }) {
   const valor = useEstado((e) => ("sensorId" in capa ? e.valores[capa.sensorId] : undefined));
   const tipoSensor = useEstado((e) => ("sensorId" in capa ? e.sensores.find((s) => s.id === capa.sensorId)?.tipo : undefined));
   const Icono = ICONOS[capa.tipo];
-  const detalle = "sensorId" in capa ? textoSensor(valor, tipoSensor ?? "Otro", capa.formato) : capa.tipo === "texto" ? capa.texto : "";
+  const detalle = "sensorId" in capa
+    ? textoSensor(valor, tipoSensor ?? "Otro", capa.formato)
+    : capa.tipo === "texto"
+      ? capa.texto
+      : capa.tipo === "reloj"
+        ? (capa.formato === "Hora24" ? "24h" : "12h")
+        : "";
 
   return (
     <li className="group relative">
@@ -61,6 +68,7 @@ function agregar(tipo: TipoCapa) {
     sensor: traducir(idioma, "capas.sensor"),
     texto: traducir(idioma, "capas.texto"),
     medidor: traducir(idioma, "capas.medidor"),
+    reloj: traducir(idioma, "capas.reloj"),
   });
   editarTema((t) => agregarCapa(t, capa));
   cambiar({ seleccion: capa.id });
@@ -119,8 +127,9 @@ export function PanelCapas() {
           </button>
         </li>
       </ul>
-      <div className="mt-2 grid grid-cols-3 gap-1 px-3">
+      <div className="mt-2 grid grid-cols-2 gap-1 px-3">
         <BotonAgregar nombre={t("capas.sensor")} onClick={() => agregar("sensor")}><IconTemperature size={16} aria-hidden /></BotonAgregar>
+        <BotonAgregar nombre={t("capas.reloj")} onClick={() => agregar("reloj")}><IconClock size={16} aria-hidden /></BotonAgregar>
         <BotonAgregar nombre={t("capas.texto")} onClick={() => agregar("texto")}><IconTypography size={16} aria-hidden /></BotonAgregar>
         <BotonAgregar nombre={t("capas.medidor")} onClick={() => agregar("medidor")}><IconGauge size={16} aria-hidden /></BotonAgregar>
       </div>

@@ -19,6 +19,7 @@ internal sealed class PuenteAjustes : IDisposable
         _enviar = enviar;
         _ui = SynchronizationContext.Current ?? new WindowsFormsSynchronizationContext();
         _nucleo.AjustesCambiaron += Enviar;
+        _nucleo.CarruselCambio += AlCarrusel;
         _nucleo.LectorCpuListo += Enviar;
         _actualizador.Lista += AlActualizar;
     }
@@ -40,6 +41,12 @@ internal sealed class PuenteAjustes : IDisposable
         {
             case "ajustes.cambiar":
                 Cambiar(m);
+                return true;
+            case "carrusel.cambiar":
+                CambiarCarrusel(m);
+                return true;
+            case "carrusel.reanudar":
+                _nucleo.ReanudarCarrusel();
                 return true;
             case "lector.instalar":
                 _ = _nucleo.InstalarLectorCpuAsync();
@@ -71,6 +78,7 @@ internal sealed class PuenteAjustes : IDisposable
     public void Dispose()
     {
         _nucleo.AjustesCambiaron -= Enviar;
+        _nucleo.CarruselCambio -= AlCarrusel;
         _nucleo.LectorCpuListo -= Enviar;
         _actualizador.Lista -= AlActualizar;
     }
@@ -104,6 +112,22 @@ internal sealed class PuenteAjustes : IDisposable
         });
     }
 
+    private void CambiarCarrusel(JsonObject m)
+    {
+        var actual = _nucleo.Ajustes.Carrusel;
+        var activo = Mensajes.Logico(m, "activo") ?? actual.Activo;
+        var segundos = Mensajes.Entero(m, "segundos") ?? actual.Segundos;
+        var temas = actual.Temas;
+        if (m.TryGetPropertyValue("temas", out var nodo) && nodo is JsonArray arr)
+        {
+            temas = arr.Select(x => x?.GetValue<string>()).Where(s => !string.IsNullOrWhiteSpace(s)).Cast<string>().ToList();
+        }
+        var reiniciar = activo && !actual.Activo;
+        _nucleo.CambiarCarrusel(new Core.AjustesCarrusel { Activo = activo, Segundos = segundos, Temas = temas }, reiniciar);
+    }
+
+    private void AlCarrusel() => _ui.Post(_ => Enviar(), null);
+
     private void AlActualizar(string version) => _ui.Post(_ => Enviar(), null);
 
     private void Enviar()
@@ -120,6 +144,14 @@ internal sealed class PuenteAjustes : IDisposable
             arranque = Arranque.Activo(),
             trccArrancaSolo = _trccArrancaSolo,
             version = Nucleo.Version,
+            carrusel = new
+            {
+                activo = a.Carrusel.Activo,
+                pausado = _nucleo.CarruselPausado,
+                segundos = a.Carrusel.Segundos,
+                temas = a.Carrusel.Temas,
+                indice = _nucleo.IndiceCarrusel,
+            },
             lector = new
             {
                 incluido = ServicioSensores.Incluido,
