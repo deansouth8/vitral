@@ -12,6 +12,7 @@ internal static class Program
     private static int Main(string[] args)
     {
         VelopackApp.Build()
+            .OnAfterInstallFastCallback(_ => Arranque.Activar())
             .OnBeforeUninstallFastCallback(_ =>
             {
                 Arranque.Desactivar();

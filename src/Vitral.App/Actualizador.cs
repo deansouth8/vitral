@@ -6,7 +6,7 @@ namespace Vitral.App;
 
 internal sealed class Actualizador : IDisposable
 {
-    public const string Repositorio = "https://github.com/Ntropicsam/vitral";
+    public const string Repositorio = "https://github.com/deansouth8/vitral";
 
     private static readonly TimeSpan PrimeraRevision = TimeSpan.FromMinutes(2);
     private static readonly TimeSpan Intervalo = TimeSpan.FromHours(6);

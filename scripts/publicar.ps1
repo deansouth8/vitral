@@ -1,11 +1,11 @@
-param([switch]$Subir)
+﻿param([switch]$Subir)
 
 $ErrorActionPreference = 'Stop'
 $raiz = Split-Path -Parent $PSScriptRoot
 Set-Location $raiz
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 $env:DOTNET_NOLOGO = '1'
-$repositorio = 'https://github.com/Ntropicsam/vitral'
+$repositorio = 'https://github.com/deansouth8/vitral'
 
 function Paso($texto, [scriptblock]$accion) {
     Write-Host "`n== $texto" -ForegroundColor Cyan
@@ -33,6 +33,10 @@ Get-ChildItem publicar/app/servicio -Filter *.pdb | Remove-Item
 Remove-Item publicar/app/servicio/libSkiaSharp.dll
 Get-ChildItem publicar/app -Filter *.pdb | Remove-Item
 
+foreach ($archivo in @('install.ps1', 'Install-Vitral.bat', 'uninstall.ps1', 'Uninstall-Vitral.bat')) {
+    Copy-Item "scripts/$archivo" "publicar/app/$archivo" -Force
+}
+
 Paso 'Herramienta vpk' { dotnet tool restore }
 if ($Subir) {
     $env:VPK_TOKEN = (gh auth token)
@@ -49,6 +53,22 @@ Paso 'Instalador' {
         --packAuthors Ntropicsam `
         --icon src/Vitral.App/vitral.ico `
         --outputDir publicar/instalador
+}
+$portableZip = Join-Path $raiz 'publicar/instalador/Vitral-win-Portable.zip'
+if (Test-Path $portableZip) {
+    Paso 'Scripts de instalación personalizada en Portable.zip' {
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $zip = [System.IO.Compression.ZipFile]::Open($portableZip, [System.IO.Compression.ZipArchiveMode]::Update)
+        try {
+            foreach ($archivo in @('install.ps1', 'Install-Vitral.bat', 'uninstall.ps1', 'Uninstall-Vitral.bat')) {
+                $existing = $zip.GetEntry($archivo)
+                if ($existing) { $existing.Delete() }
+                [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, (Join-Path $raiz "scripts/$archivo"), $archivo) | Out-Null
+            }
+        } finally {
+            $zip.Dispose()
+        }
+    }
 }
 if ($Subir) {
     Paso 'Subir a GitHub' {

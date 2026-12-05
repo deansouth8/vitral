@@ -8,10 +8,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ntropicsam/vitral/releases/latest">Descargar</a> ·
+  <a href="https://github.com/deansouth8/vitral/releases/latest">Descargar</a> ·
+  <a href="https://github.com/Ntropicsam/vitral">Proyecto original (Ntropicsam/vitral)</a> ·
   <a href="README.md">Read in English</a> ·
   <a href="CONTRIBUTING.md">Aportar</a>
 </p>
+
+> **Créditos y uso libre:** Este repositorio es un fork comunitario de [**Vitral**](https://github.com/Ntropicsam/vitral), creado y mantenido por [**Samuel (Ntropicsam)**](https://github.com/Ntropicsam). Todo el crédito por el proyecto original corresponde a su autor y colaboradores. Todo aquí sigue siendo **100% libre y de código abierto bajo [GPL-3.0](LICENSE)**; anímate a usarlo, modificarlo, compartirlo y aportar mejoras tanto aquí como al proyecto original.
 
 ---
 

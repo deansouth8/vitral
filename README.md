@@ -8,10 +8,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Ntropicsam/vitral/releases/latest">Download</a> ·
+  <a href="https://github.com/deansouth8/vitral/releases/latest">Download</a> ·
+  <a href="https://github.com/Ntropicsam/vitral">Original Project (Ntropicsam/vitral)</a> ·
   <a href="README.es.md">Leer en español</a> ·
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
+
+> **Credit & Open Use:** This repository is a community fork of [**Vitral**](https://github.com/Ntropicsam/vitral), created and maintained by [**Samuel (Ntropicsam)**](https://github.com/Ntropicsam). Full credit for Vitral's architecture, USB protocol implementation, theme engine, sensor service, and design goes to the original author and upstream contributors. Everything here remains **100% free and open source under [GPL-3.0](LICENSE)**—you are warmly encouraged to use, modify, fork, share, and contribute improvements back to either this fork or the original upstream project.
 
 ---
 
@@ -50,6 +53,15 @@ temperatures.
 - **Updates itself.** New versions download in the background and install the next
   time Vitral starts.
 
+### Added in This Fork
+
+- **Theme Gallery.** Full-window modal gallery with category tabs (*All, Custom, Community, Gallery, Tech, HUD, Light, Nature, Static*), instant search, large lazy-loaded 4:3 thumbnails, and a compact sidebar strip so hundreds of themes stay fast and organized.
+- **Carousel Rotation.** NZXT-style Carousel bar right in the center panel: pick themes from the Theme Gallery (including repeats), set the rotation interval (`5s`–`5m`), reorder or remove slots, and toggle rotation on. Persists in `ajustes.json` and keeps rotating in the tray and after Windows restarts.
+- **Digital Clock Layer.** Dedicated Clock layer alongside Sensor, Text, and Gauge with 12h/24h format, optional seconds & date, all 8 bundled fonts, sizing, alignment, color, dark backdrop, and readability contrast check.
+- **Smooth Stutter-Free Animations.** Moved `VitralSensores` named-pipe polling onto a dedicated background thread so 1-second hardware sensor reads never pause or hitch animated themes.
+- **Reliability Fixes.** Deduplicates duplicate LibreHardwareMonitor sensor IDs (fixing crashes on NVIDIA GPUs that report `/gpu-nvidia/0/load/3` twice) and reloads background animations cleanly when switching between themes with matching metadata.
+- **Ready-to-Run Install & Startup Options.** Standard setup (`Vitral-win-Setup.exe`) enables **Start with Windows** automatically on install, and the portable release (`Vitral-win-Portable.zip`) includes `Install-Vitral.bat` / `install.ps1` to install Vitral to any custom folder with Start with Windows, shortcuts, and sensor service setup.
+
 ## Vitral and TRCC
 
 | | TRCC | Vitral |
@@ -61,13 +73,23 @@ temperatures.
 
 ## Install
 
-1. Download `Vitral-win-Setup.exe` from the [latest release](https://github.com/Ntropicsam/vitral/releases/latest) and run it.
-2. Close TRCC from its tray icon: only one program can use the screen at a time. If
+### Option 1: One-Click Windows Setup (Recommended)
+
+1. Download `Vitral-win-Setup.exe` from the [latest release](https://github.com/deansouth8/vitral/releases/latest) and run it.
+2. **Start with Windows** is enabled automatically on install (you can toggle it anytime in Vitral's Settings).
+3. Close TRCC from its tray icon: only one program can use the screen at a time. If
    TRCC starts with Windows, Vitral's settings can turn that off.
-3. To show the CPU temperature, click **Enable it** in the editor, or the
+4. To show the CPU temperature, click **Enable it** in the editor, or the
    notification. Windows asks for permission once; see [Security](#security).
-4. Turn on **Start with Windows** in the settings (the gear in the editor) if you
-   want it. Clicking the tray icon opens the editor.
+
+### Option 2: Custom Install Location / Portable Setup
+
+If you want to install Vitral to a custom folder (e.g., `D:\Apps\Vitral`) on another Windows PC:
+
+1. Download `Vitral-win-Portable.zip` from the [latest release](https://github.com/deansouth8/vitral/releases/latest) and extract it.
+2. Double-click **`Install-Vitral.bat`** (or run `.\install.ps1 -InstallDir "D:\Apps\Vitral"` in PowerShell).
+3. Choose your target folder, keep **Start with Windows** and the **CPU sensor service** enabled, and Vitral installs there, creates Start Menu/Desktop shortcuts, registers automatic startup, and launches immediately.
+4. To remove a custom-location install later, run **`Uninstall-Vitral.bat`** inside your install folder (your saved themes in `%APPDATA%\Vitral` are preserved).
 
 Requires Windows 10 or 11 (64-bit) and WebView2, which ships with Windows 11. No
 Zadig or extra drivers: Windows already binds WinUSB to the screen.
@@ -187,7 +209,7 @@ can be written in English or Spanish.
 
 ## Credits
 
-Vitral is created and maintained by [Samuel](https://github.com/Ntropicsam).
+**Vitral** was originally created and is maintained by [**Samuel (Ntropicsam)**](https://github.com/Ntropicsam) at [Ntropicsam/vitral](https://github.com/Ntropicsam/vitral). Full credit for the original project belongs to Samuel and upstream contributors. This fork ([deansouth8/vitral](https://github.com/deansouth8/vitral)) builds on top of their work and is shared freely under GPL-3.0 for anyone to use, extend, or merge upstream.
 
 It stands on the work of people who reverse-engineered these screens and shared it:
 [thermalright-trcc-linux](https://github.com/Lexonight1/thermalright-trcc-linux),
