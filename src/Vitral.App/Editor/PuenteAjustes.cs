@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Vitral.Core.Dispositivo;
+using Vitral.Core.Render;
 
 namespace Vitral.App.Editor;
 
@@ -27,6 +28,7 @@ internal sealed class PuenteAjustes : IDisposable
     public void Arrancar()
     {
         _enviar(Mensajes.Modelos(Catalogo.Elegibles.Select(c => (c, Catalogo.PorClave(c)!))));
+        _enviar(Mensajes.Monitores(CapturaPantalla.ListarMonitores(forzar: true)));
         Task.Run(Arranque.TrccArrancaSolo).ContinueWith(t => _ui.Post(_ =>
         {
             _trccArrancaSolo = t.Result;

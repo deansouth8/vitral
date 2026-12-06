@@ -1,69 +1,46 @@
-# Diseño de Vitral
+# Vitral Design Notes
 
-El editor se llama por dentro «Mesa de luz»: la pantalla en el centro, como una
-diapositiva sobre una mesa iluminada, y todo lo demás a los lados. Es una
-herramienta, así que gana la claridad.
+Internally, the editor is called the "Light Table": the cooler screen sits front and center like a slide on an illuminated table, and every tool lives cleanly around the edges. It is a utility first, so clarity wins.
 
-## Editor de temas
+## Theme Editor Layout
 
-Una ventana con tres columnas y una barra arriba:
+A three-column window with a single top bar:
 
-- **Barra**: nombre del tema y si está guardado; estado de la pantalla (modelo,
-  resolución, fps actuales); un solo botón principal, «Aplicar a la pantalla».
-- **Izquierda, capas** de arriba abajo, con el valor en vivo de cada sensor al
-  lado. Abajo, botones de sensor, texto y medidor, y la tira de miniaturas
-  «Tus temas».
-- **Centro, la pantalla**: el mismo JPEG que va al panel, a 4:3. Las capas se
-  eligen haciendo clic en la lista o en la propia pantalla; la elegida lleva un
-  contorno y una manija para el tamaño. Guías de alineación al mover. Debajo,
-  la línea de tiempo del GIF o del video (reproducir y pausar, cuadro por
-  cuadro); en pausa la pantalla baja a 1 fps.
-- **Derecha, inspector** de la capa elegida: sensor, formato («52°» o
-  «52,3 °C»), tamaño, color (muestras con nombre) y **legibilidad**: el
-  contraste de las cifras contra el cuadro más claro del fondo, con el aviso y
-  la opción de un velo oscuro detrás cuando baja de 4,5:1. Al final, el brillo
-  de la pantalla.
+- **Top bar:** Theme name and save status; quick **Gallery** button; live screen status (model, resolution, current FPS); one primary accent action (**Show on the screen**); and Settings.
+- **Left column — Layers & Themes:** Layers stacked top-to-bottom with live sensor readouts right beside each item, layer add buttons (**Sensor**, **Clock**, **Text**, **Gauge**, **Screen Mirror**), and a compact **Your themes** quick strip plus **Browse all** button for the full-window **Theme Gallery** modal (category tabs + search + lazy-loaded 4:3 thumbnails).
+- **Center column — Live Canvas & Carousel:** The exact JPEG sent to the USB panel, displayed at its native aspect ratio. Click layers in the list or directly on the canvas to select, drag with snap guides, or drag the corner handle to resize. Below the canvas sits the animation timeline (play/pause, frame scrubbing) and the NZXT-style **Carousel** rotation bar (on/off switch, duration selector, horizontal thumbnail slots, reorder/remove controls, and Gallery picker).
+- **Right column — Inspector:** Context-sensitive controls for the selected layer or background:
+  - **Sensor / Text / Digital Clock:** Sensor picker, short/detailed format or 12h/24h clock options, 8 bundled fonts, size, alignment, color, and **Readability** contrast measurement against the brightest background frame with a one-click dark backdrop when contrast drops below `4.5:1`.
+  - **Screen Mirror:** Display selector (auto-detected physical resolutions), Fill screen / PiP presets, Fit mode (`Fill`, `Fit`, `Stretch`), frame rate (`1–30 fps`), corner radius, and `%` display region crop.
+  - **Background:** Media upload (image, GIF, video, `Theme.zt`), **Animated clockface** toggle (5 live SkiaSharp styles + accent color), layout frame presets, and background color.
+  - **Display footer:** Brightness slider and display rotation.
 
-La legibilidad es lo que diferencia a Vitral de TRCC, donde las temperaturas
-muchas veces no se leen sobre el fondo: el editor nunca deja una cifra ilegible
-sin decirlo.
+Readability is a core differentiator from TRCC, where temperatures frequently disappear into bright backgrounds: Vitral measures contrast automatically and warns you whenever text becomes hard to read.
 
-## Contenido de la pantalla
+## On-Screen Typography & Palette
 
-- Fuente por defecto de las cifras: **Barlow Semi Condensed** 600, cifras
-  tabulares (no bailan al cambiar). Condensada para que quepan grandes en 640 px
-  y legible de lejos; licencia OFL, se puede empaquetar.
-- Colores sugeridos: hueso `#f4efe6`, ámbar `#ffb020`, hielo `#7ad3ff`, coral
-  `#ff6b5a`; etiquetas en `#9aa3b5`. El fondo lo pone el tema.
+- Default numeric font: **Barlow Semi Condensed** 600 with tabular figures (numbers never jitter as digits change). Compact enough to fit large on 640 px screens and readable from across a desk (SIL Open Font License, bundled).
+- Suggested foreground swatches: Bone `#f4efe6`, Amber `#ffb020`, Ice `#7ad3ff`, Coral `#ff6b5a`; labels in `#9aa3b5`.
 
-## Ventana del editor
+## Editor Window
 
-Solo oscura, a propósito: el editor rodea una pantalla que brilla y una ventana
-clara la apagaría. Los tokens viven en `editor/src/estilos.css` (`@theme`).
+Dark-only by design—the editor frames a glowing LCD preview, and a bright chrome window would wash it out. Design tokens live in `editor/src/estilos.css` (`@theme`).
 
-- **Fuente**: Segoe UI Variable, la de Windows 11. Es una app de Windows y debe
-  sentirse nativa, sin fuente que cargar. Las cifras de la interfaz (valores de
-  sensores, fps, contraste) van en Barlow Semi Condensed con cifras tabulares,
-  la misma de la pantalla.
-- **Escala**: 13 px el cuerpo (densidad de herramienta de escritorio, como el
-  Explorador), 12 px las ayudas, 14 px los títulos de sección y las cifras.
-- **Radios**: 6 px los controles, 10 px los menús; los paños del ícono, 22 %.
-- **Espaciado**: rejilla de 4 px; columnas de 236 / flexible / 292 px; ventana
-  mínima de 1040 × 640.
-- **Paleta y contraste** (los pares están en `docs/contraste.json`; todos pasan
-  WCAG 2.2 AA):
+- **Fonts:** Windows 11 native `Segoe UI Variable` for UI chrome; `Barlow Semi Condensed` with tabular numerals for live readings, FPS, and contrast ratios.
+- **Type scale:** 13 px body text (desktop tool density), 12 px helper text, 14 px section headers and values.
+- **Radii:** 6 px controls, 10 px menus/dialogs.
+- **Spacing:** 4 px grid; 236 px / flexible / 292 px columns; minimum window size `1040 × 640`.
+- **Palette & contrast** (all pairs pass WCAG 2.2 AA):
 
-  | Token | Valor | Contra | Contraste |
+  | Token | Value | Against | Contrast |
   |---|---|---|---|
-  | texto | `#ecebe6` | panel `#181b21` | 14,5:1 |
-  | texto-2 | `#a3a9b5` | panel / campo `#252a33` | 7,3:1 / 6,1:1 |
-  | texto-3 (ayudas) | `#8a919e` | panel | 5,4:1 |
-  | acento (selección y foco) | `#6ea8ff` | fondo `#121419` | 7,6:1 |
-  | sobre-acento (botón principal) | `#0d0f14` | acento | 8,0:1 |
-  | borde-fuerte (campos) | `#737b8b` | panel / campo | 4,1:1 / 3,4:1 |
-  | éxito / aviso / peligro | `#5dd39e` / `#ffb020` / `#ff7a6b` | panel | 9,3 / 9,4 / 6,1:1 |
+  | `texto` | `#ecebe6` | `panel` `#181b21` | 14.5:1 |
+  | `texto-2` | `#a3a9b5` | `panel` / `campo` `#252a33` | 7.3:1 / 6.1:1 |
+  | `texto-3` (hints) | `#8a919e` | `panel` | 5.4:1 |
+  | `acento` (selection & focus) | `#6ea8ff` | `fondo` `#121419` | 7.6:1 |
+  | `sobre-acento` (primary button) | `#0d0f14` | `acento` | 8.0:1 |
+  | `borde-fuerte` (inputs) | `#737b8b` | `panel` / `campo` | 4.1:1 / 3.4:1 |
+  | `exito` / `aviso` / `peligro` | `#5dd39e` / `#ffb020` / `#ff7a6b` | `panel` | 9.3 / 9.4 / 6.1:1 |
 
-- **Un solo botón con acento** por vista: «Aplicar a la pantalla».
-- Piezas con Radix (Select, Slider, Checkbox, ContextMenu) detrás de componentes
-  propios; iconos Tabler con un solo trazo; sin emojis.
-- Movimiento: ninguno decorativo; `prefers-reduced-motion` apaga transiciones.
+- **One primary accent button** per view: **Show on the screen**.
+- Accessible primitives via Radix UI (Dialog, Select, Slider, Checkbox, Switch, ContextMenu) with single-stroke Tabler icons; no decorative motion (`prefers-reduced-motion` disables transitions).

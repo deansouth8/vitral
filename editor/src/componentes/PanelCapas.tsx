@@ -3,6 +3,7 @@ import {
   IconArrowUp,
   IconClock,
   IconCopy,
+  IconDeviceDesktop,
   IconEye,
   IconEyeOff,
   IconGauge,
@@ -18,7 +19,7 @@ import { agregarCapa, borrarCapa, crearCapa, duplicarCapa, moverEnOrden } from "
 import type { Capa, TipoCapa } from "../tema/tipos";
 import { TusTemas } from "./TusTemas";
 
-const ICONOS = { sensor: IconTemperature, texto: IconTypography, medidor: IconGauge, reloj: IconClock } as const;
+const ICONOS = { sensor: IconTemperature, texto: IconTypography, medidor: IconGauge, reloj: IconClock, espejo: IconDeviceDesktop } as const;
 
 export const ID_FONDO = "__fondo";
 
@@ -34,7 +35,9 @@ function Fila({ capa }: { capa: Capa }) {
       ? capa.texto
       : capa.tipo === "reloj"
         ? (capa.formato === "Hora24" ? "24h" : "12h")
-        : "";
+        : capa.tipo === "espejo"
+          ? `#${capa.monitor + 1} · ${capa.fps}fps`
+          : "";
 
   return (
     <li className="group relative">
@@ -69,8 +72,14 @@ function agregar(tipo: TipoCapa) {
     texto: traducir(idioma, "capas.texto"),
     medidor: traducir(idioma, "capas.medidor"),
     reloj: traducir(idioma, "capas.reloj"),
+    espejo: traducir(idioma, "capas.espejo"),
   });
-  editarTema((t) => agregarCapa(t, capa));
+  // Insert Mirror layer at bottom of stack so existing CPU/GPU/Clock overlays stay visible on top
+  if (tipo === "espejo") {
+    editarTema((t) => ({ ...t, capas: [capa, ...t.capas] }));
+  } else {
+    editarTema((t) => agregarCapa(t, capa));
+  }
   cambiar({ seleccion: capa.id });
 }
 
@@ -132,6 +141,14 @@ export function PanelCapas() {
         <BotonAgregar nombre={t("capas.reloj")} onClick={() => agregar("reloj")}><IconClock size={16} aria-hidden /></BotonAgregar>
         <BotonAgregar nombre={t("capas.texto")} onClick={() => agregar("texto")}><IconTypography size={16} aria-hidden /></BotonAgregar>
         <BotonAgregar nombre={t("capas.medidor")} onClick={() => agregar("medidor")}><IconGauge size={16} aria-hidden /></BotonAgregar>
+        <button
+          type="button"
+          onClick={() => agregar("espejo")}
+          className="col-span-2 flex h-8 items-center justify-center gap-1.5 rounded-control border border-borde text-texto-2 hover:border-borde-fuerte hover:text-texto"
+        >
+          <IconDeviceDesktop size={16} aria-hidden />
+          <span className="text-[12px]">{t("capas.espejo")}</span>
+        </button>
       </div>
       <TusTemas />
     </aside>

@@ -69,7 +69,22 @@ export interface CapaReloj extends CapaBase {
   velo: boolean;
 }
 
-export type Capa = CapaSensor | CapaTexto | CapaMedidor | CapaReloj;
+export interface CapaEspejo extends CapaBase {
+  tipo: "espejo";
+  monitor: number;
+  ancho: number;
+  alto: number;
+  ajuste: AjusteFondo;
+  radio: number;
+  fps: number;
+  recortar: boolean;
+  recorteX: number;
+  recorteY: number;
+  recorteAncho: number;
+  recorteAlto: number;
+}
+
+export type Capa = CapaSensor | CapaTexto | CapaMedidor | CapaReloj | CapaEspejo;
 export type TipoCapa = Capa["tipo"];
 
 export interface Marco {

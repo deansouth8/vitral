@@ -94,6 +94,12 @@ export function canalSimulado(): Canal {
     if (marco) cajas.push({ id: "__fondo", x: marco.x, y: marco.y, ancho: marco.ancho, alto: marco.alto });
     for (const capa of tema.capas) {
       if (!capa.visible) continue;
+      if (capa.tipo === "espejo") {
+        ctx.fillStyle = "#1b2230";
+        ctx.fillRect(capa.x, capa.y, capa.ancho, capa.alto);
+        cajas.push({ id: capa.id, x: capa.x, y: capa.y, ancho: capa.ancho, alto: capa.alto });
+        continue;
+      }
       if (capa.tipo === "medidor") {
         cajas.push({ id: capa.id, x: capa.x, y: capa.y, ancho: capa.ancho, alto: capa.estilo === "Barra" ? capa.grosor * 2.6 : capa.ancho });
         const cx = capa.x + capa.ancho / 2;

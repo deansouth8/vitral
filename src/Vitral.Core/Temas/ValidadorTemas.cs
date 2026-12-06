@@ -135,6 +135,7 @@ public static class ValidadorTemas
                 Fuente = Render.Fuentes.Normalizar(r.Fuente),
                 Alineacion = Enum.IsDefined(r.Alineacion) ? r.Alineacion : Alineacion.Centro,
             },
+            CapaEspejo e => NormalizarEspejo(e),
             _ => baseNormal,
         };
     }
@@ -159,6 +160,29 @@ public static class ValidadorTemas
             ColorPista = Color(m.ColorPista, "#2a2f3a"),
             Fuente = Render.Fuentes.Normalizar(m.Fuente),
             Formato = Enum.IsDefined(m.Formato) ? m.Formato : FormatoValor.Corto,
+        };
+    }
+
+    private static CapaEspejo NormalizarEspejo(CapaEspejo e)
+    {
+        var ancho = Limitar(e.Ancho, 32, 4096);
+        var alto = Limitar(e.Alto, 32, 4096);
+        var rx = Limitar(e.RecorteX, 0, 95);
+        var ry = Limitar(e.RecorteY, 0, 95);
+        var rw = Limitar(e.RecorteAncho, 5, 100 - rx);
+        var rh = Limitar(e.RecorteAlto, 5, 100 - ry);
+        return e with
+        {
+            Monitor = Math.Clamp(e.Monitor, 0, 15),
+            Ancho = ancho,
+            Alto = alto,
+            Ajuste = Enum.IsDefined(e.Ajuste) ? e.Ajuste : AjusteFondo.Contener,
+            Radio = Limitar(e.Radio, 0, Math.Min(ancho, alto) / 2),
+            Fps = Math.Clamp(e.Fps, 1, 30),
+            RecorteX = rx,
+            RecorteY = ry,
+            RecorteAncho = rw,
+            RecorteAlto = rh,
         };
     }
 

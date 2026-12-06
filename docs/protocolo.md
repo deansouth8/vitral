@@ -1,152 +1,124 @@
-# Protocolo de las pantallas 87AD:70DB
+# Protocol for `87AD:70DB` Thermalright USB LCD Screens
 
-Cómo habla el PC con la pantalla de las líquidas y disipadores «Vision» de
-Thermalright que usan el controlador ChiZhu `87AD:70DB`. Vitral está escrito a
-partir de esta documentación, sin copiar código de otros proyectos.
+How the PC communicates with Thermalright "Vision" AIO liquid cooler and air cooler LCD screens powered by the ChiZhu `87AD:70DB` controller. Vitral implements this protocol cleanly from scratch based on the open reverse-engineering documentation below.
 
-## Fuentes
+## Sources
 
-Cada dato lleva la letra de su fuente. Las tres coinciden en todo lo que se cita.
+Each detail is tagged with its verifying source(s):
 
-| | Proyecto | Licencia | Commit | Qué aporta |
+| Tag | Project | License | Commit | Contribution |
 |---|---|---|---|---|
-| **[L]** | [Lexonight1/thermalright-trcc-linux](https://github.com/Lexonight1/thermalright-trcc-linux) | GPL-3.0 | `53b7bf1` | Descompilación de `USBLCDNEW.exe` de TRCC: `doc/PROTOCOL_USBLCDNEW.md`, `src/trcc/adapters/device/bulk_lcd.py`, `src/trcc/core/protocol.py`, `doc/REFERENCE_TECHNICAL.md`, `doc/REFERENCE_DEVICES.md` |
-| **[T]** | [0iroN/trvision](https://github.com/0iroN/trvision) | MIT | `bc88670` | Implementación en Windows con WinUSB: `protocol.py`, `usb_handler.py` |
-| **[O]** | [Mistress-Lukutar/oled-webui](https://github.com/Mistress-Lukutar/oled-webui) | MIT | `b81f27a` | Constantes verificadas contra una captura USB: `src/luminaflowui/core/constants.py` |
-| **[V]** | Vitral | — | — | Probado en una Mjolnir Vision 360 (PM 7, SUB 2) con `scripts/prueba_pantalla.py` |
+| **[L]** | [Lexonight1/thermalright-trcc-linux](https://github.com/Lexonight1/thermalright-trcc-linux) | GPL-3.0 | `53b7bf1` | Decompilation of TRCC's `USBLCDNEW.exe`: `doc/PROTOCOL_USBLCDNEW.md`, `src/trcc/adapters/device/bulk_lcd.py`, `src/trcc/core/protocol.py`, `doc/REFERENCE_TECHNICAL.md`, `doc/REFERENCE_DEVICES.md` |
+| **[T]** | [0iroN/trvision](https://github.com/0iroN/trvision) | MIT | `bc88670` | Windows WinUSB implementation: `protocol.py`, `usb_handler.py` |
+| **[O]** | [Mistress-Lukutar/oled-webui](https://github.com/Mistress-Lukutar/oled-webui) | MIT | `b81f27a` | Protocol constants verified against USB packet captures: `src/luminaflowui/core/constants.py` |
+| **[V]** | Vitral | GPL-3.0 | — | Hardware-verified on Mjolnir Vision 360 / Mjolnir Vision Pro (PM 7, SUB 2) |
 
-## Abrir el dispositivo
+## Opening the Device
 
-- VID `0x87AD`, PID `0x70DB`, nombre `USBDISPLAY` [L][T][O].
-- Windows le asigna WinUSB solo, por los descriptores MS OS: no hace falta Zadig [T][V].
-- Una interfaz, clase `0xFF`, con endpoints bulk `0x01` (salida) y `0x81`
-  (entrada), de 512 bytes por paquete [L][O][T][V].
-- Solo un programa a la vez: con TRCC abierto, su ayudante `USBLCDNEW.exe` tiene
-  la interfaz y nadie más la puede abrir [T].
+- USB Vendor ID `0x87AD`, Product ID `0x70DB`, device name `USBDISPLAY` [L][T][O].
+- Windows binds **WinUSB** automatically via Microsoft OS descriptors—no Zadig or third-party drivers required [T][V].
+- Single vendor-specific interface (`Class 0xFF`) with two USB 2.0 High-Speed bulk endpoints (512-byte max packet size): `0x01` (**OUT**, PC → screen) and `0x81` (**IN**, screen → PC) [L][O][T][V].
+- Exclusive access: only one application can hold the WinUSB handle at a time. When TRCC is open, its helper `USBLCDNEW.exe` holds the interface [T].
 
 ## Handshake
 
-Se escriben 64 bytes en `0x01` y se leen hasta 1024 de `0x81` [L][T][O]:
+Write 64 bytes to endpoint `0x01`, then read up to 1024 bytes from endpoint `0x81` [L][T][O]:
 
 ```text
-Offset  Valor
-0-3     12 34 56 78     magia
+Offset  Value
+0-3     12 34 56 78     magic bytes
 4-55    00
-56      01              consulta de información
+56      01              device info query
 57-63   00
 ```
 
-Las fuentes hablan de 1024 bytes de respuesta, pero la Mjolnir Vision 360 devuelve
-64 [V]: se acepta lo que llegue desde 57 bytes.
+Some references describe a 1024-byte reply, while the Mjolnir Vision 360 / Pro returns 64 bytes [V]; Vitral accepts any reply of 57+ bytes.
 
-| Byte | Qué es |
+| Byte | Meaning |
 |---|---|
-| 0-3 | La misma magia |
-| 4-11 | `SSCRM-V1` en ASCII [V] |
-| 24 | PM, el modelo. 0 = no es una pantalla válida |
-| 36 | SUB, la variante del modelo |
-| 48-51 | Identificador del panel, si el byte 56 vale `0x81`. TRCC lo usa para nombrar sus archivos (`Theme.dc<id>`) |
+| `0–3` | Echoed magic (`12 34 56 78`) |
+| `4–11` | `SSCRM-V1` in ASCII [V] |
+| `24` | `PM` (panel model ID; `0` = invalid display) |
+| `36` | `SUB` (model sub-variant) |
+| `48–51` | Panel unique identifier (when byte 56 is `0x81`; used by TRCC for `Theme.dc<id>`) |
 
-Ejemplo real [V]:
+Real capture example [V]:
 
 ```text
 12 34 56 78 53 53 43 52 4d 2d 56 31 00 00 00 00 00 00 00 00 57 33 38 9b 07 00 00 00 20 00 00 00
 06 00 00 00 02 00 00 00 00 00 00 00 01 00 00 00 xx xx xx xx 00 00 00 00 81 00 00 00 00 00 00 00
 ```
 
-### Modelo → resolución
+### Model (`PM` / `SUB`) → Resolution Table
 
-TRCC parte de 480 × 480 y la cambia según el PM y el SUB [L, `protocol.py`
-`_PM_TO_FBL_OVERRIDES`, `_FBL_224_BY_PM`, `_FBL_192_BY_PM`, `_PM_SUB_TO_FBL`;
-nombres en `dev/decompiler/AUDIT_DISCOVERY.md`]. Vitral usa la misma tabla
-(`src/Vitral.Core/Dispositivo/Catalogo.cs`):
+TRCC defaults to `480 × 480` and maps specific `PM` / `SUB` combinations as follows (`src/Vitral.Core/Dispositivo/Catalogo.cs`):
 
-| PM | SUB | Modelo | Resolución | Imagen |
+| PM | SUB | Model | Resolution | Format |
 |---|---|---|---|---|
-| 1 | 48 / 49 | — | 1600 × 720 / 1920 × 462 | JPEG |
-| 1 | otro | Grand Vision | 480 × 480 | JPEG |
-| 3 | — | Core Vision | 480 × 480 | JPEG |
-| 4 | 1 | Hyper Vision | 480 × 480 | JPEG |
-| 5 | — | Mjolnir Vision | 320 × 240 | JPEG |
-| 6 | 1 / 2 | Frozen Warframe Ultra / Frozen Vision V2 | 480 × 480, montada girada 180° | JPEG |
-| 7 | 1 / 2 | Stream Vision / Mjolnir Vision Pro | 640 × 480 | JPEG |
-| 9, 11, 20 | — | — | 854 × 480 | JPEG |
-| 10, 16 | — | — | 960 × 540 | JPEG |
-| 12 | — | — | 800 × 480 | JPEG |
-| 13, 17, 18 | — | — | 960 × 320 | JPEG |
-| 14 | — | — | 640 × 480 | JPEG |
-| 15 | — | — | 640 × 172 | RGB565 |
-| 32 | — | — | 320 × 320 | RGB565 |
-| 50 | — | — | 320 × 240 | RGB565 big-endian |
-| 63, 64 | — | — | 1600 × 720 | JPEG |
-| 65, 66 | — | — | 1920 × 462 | JPEG |
-| 68 | — | — | 1280 × 480 | JPEG |
-| 69 | — | — | 1920 × 440 | JPEG |
-| cualquier otro | — | — | 480 × 480 | JPEG |
+| `1` | `48` / `49` | — | 1600 × 720 / 1920 × 462 | JPEG |
+| `1` | other | Grand Vision | 480 × 480 | JPEG |
+| `3` | — | Core Vision | 480 × 480 | JPEG |
+| `4` | `1` | Hyper Vision | 480 × 480 | JPEG |
+| `5` | — | Mjolnir Vision | 320 × 240 | JPEG |
+| `6` | `1` / `2` | Frozen Warframe Ultra / Frozen Vision V2 | 480 × 480 (mounted 180° inverted) | JPEG |
+| `7` | `1` / `2` | Stream Vision / Mjolnir Vision Pro | 640 × 480 | JPEG |
+| `9, 11, 20` | — | — | 854 × 480 | JPEG |
+| `10, 16` | — | — | 960 × 540 | JPEG |
+| `12` | — | — | 800 × 480 | JPEG |
+| `13, 17, 18` | — | — | 960 × 320 | JPEG |
+| `14` | — | — | 640 × 480 | JPEG |
+| `15` | — | — | 640 × 172 | RGB565 |
+| `32` | — | — | 320 × 320 | RGB565 |
+| `50` | — | — | 320 × 240 | RGB565 big-endian |
+| `63, 64` | — | — | 1600 × 720 | JPEG |
+| `65, 66` | — | — | 1920 × 462 | JPEG |
+| `68` | — | — | 1280 × 480 | JPEG |
+| `69` | — | — | 1920 × 440 | JPEG |
+| any other | — | — | 480 × 480 | JPEG |
 
-Los modelos que la comunidad ya reportó en esta familia [L, `REFERENCE_DEVICES.md`]:
-Grand Vision 360, Mjolnir Vision 360, Levita Vision, Wonder Vision Pro 360,
-Frozen Warframe Pro, Hyper Vision 360, Peerless Vision 360 y Phantom Spirit 120
-Vision EVO.
+## Frame Packet Format
 
-## Cada cuadro
-
-Una cabecera de 64 bytes y la imagen [L][T][O]:
+Every frame is a **64-byte header** immediately followed by the image payload [L][T][O]:
 
 ```text
-Offset  Tipo        Valor
+Offset  Type        Value
 0-3     bytes       12 34 56 78
 4-7     uint32 LE   2 = JPEG, 3 = RGB565
-8-11    uint32 LE   ancho
-12-15   uint32 LE   alto
-16-55   —           ceros
-56-59   uint32 LE   2
-60-63   uint32 LE   largo de la imagen
-64…     bytes       la imagen
+8-11    uint32 LE   width
+12-15   uint32 LE   height
+16-55   —           zeros
+56-59   uint32 LE   2 (frame command)
+60-63   uint32 LE   image byte length
+64…     bytes       image payload
 ```
 
-- JPEG baseline normal; Vitral usa calidad 90.
-- El ancho y alto de la cabecera tienen que ser los del JPEG. Si no, el panel pinta
-  solo la parte en que se cruzan, sin dar error [L, issue #262].
-- RGB565 (PM 15, 32 y 50) va sin compresión, 2 bytes por píxel [L]. Vitral todavía
-  no lo soporta.
+- Standard baseline JPEG; Vitral encodes at quality 90.
+- The header width and height must match the encoded JPEG dimensions; otherwise the display only draws the overlapping region silently [L].
+- RGB565 panels (`PM` 15, 32, 50) expect raw uncompressed 2-bytes-per-pixel data [L] (not yet supported in Vitral).
 
-## Envío
+## Transmission & Pacing
 
-- El cuadro completo sale por `0x01` en trozos de 16 KiB [L][T].
-- Si el total es múltiplo de 512, va además un paquete vacío (ZLP) [L][T][O].
-- Hay que revisar cuántos bytes salieron: una escritura corta se ve igual que una
-  pantalla muerta [L].
-- La pantalla no responde a los cuadros [L].
+- The full packet (header + JPEG) is written to bulk endpoint `0x01` in **16 KiB** chunks [L][T].
+- If the total length is an exact multiple of 512 bytes, send a **Zero-Length Packet (ZLP)** to terminate the USB bulk transfer [L][T][O].
+- Always verify bytes written; a short write behaves like a disconnected screen [L].
+- Frame delivery is fire-and-forget: the display sends no reply [L].
+- **Watchdog timeout:** If no frame arrives for 2–3 seconds, the firmware reverts to its built-in logo [L]. Vitral re-sends the last JPEG every 1 second on static themes and streams continuously on animated themes, live clockfaces, and Screen Mirror layers.
 
-## Ritmo
+## Brightness & Rotation
 
-- Sin cuadros, el firmware vuelve al logo a los 2-3 s [L]. Por eso hay que mandar
-  siempre, aunque la imagen no cambie.
-- TRCC reenvía cada 150 ms [L]; trvision va a 30 fps [T]; oled-webui reenvía cada
-  1,5 s [O]. Vitral redibuja solo cuando algo cambia y reenvía el último JPEG cada
-  segundo.
+Although `USBLCDNEW.exe` defines brightness/rotation opcodes, TRCC applies dimming and rotation in software before encoding the JPEG [L], and Vitral does the same (including compensating for the 180° factory mount on `PM 6` models).
 
-## Brillo y giro
+## TRCC `Theme.zt` File Format
 
-`USBLCDNEW.exe` define comandos de giro (6) y brillo (8), pero nadie ha visto a TRCC
-usarlos con esta pantalla [L]. TRCC oscurece y gira la imagen antes de mandarla
-[L, `REFERENCE_TECHNICAL.md`], y Vitral hace lo mismo. Las Frozen Warframe Ultra
-(PM 6) vienen montadas giradas 180° y TRCC lo compensa [L, `protocol.py`
-`encode_pm_bases`].
-
-## Temas de TRCC (`Theme.zt`)
-
-TRCC guarda la animación de cada tema en
-`C:\TRCCCAP\Data\USBLCD\Theme<ancho><alto>\<tema>\Theme.zt`, con los cuadros ya en
-JPEG [L, `dev/decompiler/AUDIT_VIDEO.md` §1.4]:
+TRCC stores pre-encoded theme animations as `Theme.zt` under `C:\TRCCCAP\Data\USBLCD\Theme<width><height>\<theme>\Theme.zt`:
 
 ```text
 byte        0xDC
-int32 LE    cantidad de cuadros
-int32 LE ×n marca de tiempo acumulada de cada cuadro, en ms
-por cuadro: int32 LE largo y ese largo de bytes JPEG
+int32 LE    frame count (n)
+int32 LE ×n cumulative frame timestamps in milliseconds
+for each frame:
+  int32 LE  JPEG byte length
+  bytes     raw JPEG frame data
 ```
 
-Probado con un tema de 122 cuadros a ~24 fps [V]: la duración de cada cuadro es su
-marca menos la anterior, y el archivo termina justo en el último cuadro.
+Each frame's display duration is its timestamp minus the previous frame's timestamp.

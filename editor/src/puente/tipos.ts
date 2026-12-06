@@ -54,6 +54,15 @@ export interface ModeloElegible {
   alto: number;
 }
 
+export interface MonitorInfo {
+  indice: number;
+  x: number;
+  y: number;
+  ancho: number;
+  alto: number;
+  principal: boolean;
+}
+
 export type DeVitral =
   | ({ tipo: "estado" } & EstadoPantalla)
   | { tipo: "temas"; activo: string | null; lista: TemaResumen[] }
@@ -65,6 +74,7 @@ export type DeVitral =
   | { tipo: "guardado"; id: string }
   | ({ tipo: "ajustes" } & AjustesVitral)
   | { tipo: "modelos"; lista: ModeloElegible[] }
+  | { tipo: "monitores"; lista: MonitorInfo[] }
   | { tipo: "error"; mensaje: string };
 
 export type HaciaVitral =

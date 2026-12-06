@@ -1,41 +1,41 @@
-name: Screen report / Reporte de pantalla
-description: Tell us whether Vitral works with your cooler. / Cuéntanos si Vitral funciona con tu líquida.
-title: "[Pantalla] "
-labels: ["pantalla"]
+name: Screen report
+description: Let us know whether Vitral works with your Thermalright cooler screen.
+title: "[Screen] "
+labels: ["screen"]
 body:
   - type: input
-    id: modelo
+    id: model
     attributes:
-      label: Cooler model / Modelo de la líquida
-      placeholder: Mjolnir Vision 360
+      label: Cooler model
+      placeholder: Mjolnir Vision Pro
     validations:
       required: true
   - type: input
     id: ids
     attributes:
-      label: Hardware id / Identificador de hardware
+      label: Hardware ID
       description: Device Manager → USBDISPLAY → Properties → Details → Hardware Ids
       placeholder: USB\VID_87AD&PID_70DB
     validations:
       required: true
   - type: dropdown
-    id: resultado
+    id: result
     attributes:
-      label: Does it work? / ¿Funciona?
+      label: Does it work?
       options:
-        - "Yes, everything looks right / Sí, todo bien"
-        - "Partly (wrong size, rotated, colors) / A medias (tamaño, giro, colores)"
-        - "No image / No muestra nada"
+        - "Yes, everything looks right"
+        - "Partly (wrong size, rotated, or color issues)"
+        - "No image"
     validations:
       required: true
   - type: textarea
-    id: registro
+    id: log
     attributes:
-      label: Log line / Línea del registro
+      label: Log line
       description: The "Pantalla conectada" line from %LOCALAPPDATA%\VitralDatos\vitral.log
       render: text
   - type: textarea
-    id: notas
+    id: notes
     attributes:
-      label: Anything else / Algo más
-      description: Photos of the screen help a lot. / Las fotos de la pantalla ayudan mucho.
+      label: Additional notes
+      description: Photos of the screen are very helpful.

@@ -37,6 +37,7 @@ public static class Escena
                 CapaTexto t => DibujarTexto(lienzo, t),
                 CapaMedidor m => DibujarMedidor(lienzo, m, e),
                 CapaReloj r => DibujarReloj(lienzo, r),
+                CapaEspejo es => DibujarEspejo(lienzo, es),
                 _ => null,
             };
             if (caja is not null)
@@ -255,6 +256,36 @@ public static class Escena
 
     private static CajaCapa CajaReloj(CapaReloj r, LineaTexto linea) =>
         new(r.Id, LineaTexto.Izquierda(r.X, linea.Ancho, r.Alineacion), r.Y, linea.Ancho, linea.AltoMayuscula);
+
+    private static CajaCapa DibujarEspejo(SKCanvas lienzo, CapaEspejo es)
+    {
+        var area = new SKRect(es.X, es.Y, es.X + es.Ancho, es.Y + es.Alto);
+        lienzo.Save();
+        if (es.Radio > 0)
+        {
+            using var redondeado = new SKRoundRect(area, es.Radio);
+            lienzo.ClipRoundRect(redondeado, antialias: true);
+        }
+        else
+        {
+            lienzo.ClipRect(area);
+        }
+
+        using (var fondo = new SKPaint { Color = new SKColor(0x0d, 0x0f, 0x14, 255) })
+        {
+            lienzo.DrawRect(area, fondo);
+        }
+
+        using var captura = CapturaPantalla.Capturar(es.Monitor, es.Recortar, es.RecorteX, es.RecorteY, es.RecorteAncho, es.RecorteAlto);
+        if (captura is not null)
+        {
+            var destino = Ajustar(captura.Width, captura.Height, es.Ancho, es.Alto, es.Ajuste);
+            destino.Offset(es.X, es.Y);
+            lienzo.DrawImage(captura, destino, Muestreo);
+        }
+        lienzo.Restore();
+        return new CajaCapa(es.Id, es.X, es.Y, es.Ancho, es.Alto);
+    }
 
     private static CajaCapa DibujarMedidor(SKCanvas lienzo, CapaMedidor m, EntradaEscena e)
     {

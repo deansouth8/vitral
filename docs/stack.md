@@ -1,40 +1,31 @@
-# Arquitectura
+# Architecture
 
 ```text
-Vitral.exe (sin permisos de administrador, en %LOCALAPPDATA%\Vitral)
-├─ Bandeja        menú, arranque con Windows, actualizaciones (Velopack)
-├─ Motor          dibuja el tema con SkiaSharp, lo pasa a JPEG y lo manda
-├─ Pantalla       WinUSB directo: handshake, cuadros, reconexión
-├─ Temas          %APPDATA%\Vitral\Temas, validados al leerlos
-└─ Editor         WebView2 con React; existe solo mientras la ventana está abierta
+Vitral.exe (standard user privileges, in %LOCALAPPDATA%\Vitral or custom folder)
+├─ Tray / Nucleo   System tray menu, Windows startup, Carousel rotation timer, Velopack auto-updates
+├─ Motor           Renders active theme with SkiaSharp (media, live clockfaces, Screen Mirror, layers) → JPEG
+├─ Pantalla        Direct WinUSB driver: handshake, 16 KiB bulk frame push, auto-reconnect
+├─ Temas           %APPDATA%\Vitral\Temas, validated and normalized on load
+├─ Sensores        Non-blocking background pipe client (cached reads in <1 ms; never stalls animations)
+└─ Editor          WebView2 hosting React/Vite UI; exists only while the editor window is open
 
-VitralSensores.exe (servicio de Windows, en Archivos de programa\Vitral\Sensores)
-└─ LibreHardwareMonitor + PawnIO → tubería local «Vitral.Sensores», solo lecturas
+VitralSensores.exe (Windows Service, in C:\Program Files\Vitral\Sensores)
+└─ LibreHardwareMonitor → local read-only named pipe "Vitral.Sensores" (network access explicitly denied)
 ```
 
-## Por qué así
+## Why It's Built This Way
 
-- **La temperatura de la CPU exige administrador**; el resto no. Por eso lo único
-  que corre con privilegios es un servicio pequeño, en una carpeta donde solo un
-  administrador escribe, que no acepta otra cosa que pedidos de lectura. La app,
-  el editor web y los archivos de los temas nunca corren elevados.
-- **.NET 10** porque LibreHardwareMonitor es .NET: el servicio lo usa directo. La
-  app también es .NET (WinForms para la bandeja, WebView2 para el editor).
-- **Velopack** instala por usuario y actualiza desde las versiones de GitHub, sin
-  pedir permisos.
-- **SkiaSharp** dibuja y codifica el JPEG. La vista previa del editor es el mismo
-  JPEG que va a la pantalla.
+- **Only CPU temperature requires administrator rights** on Windows. Isolating LibreHardwareMonitor inside a tiny, read-only Windows service under `Program Files` (where only administrators can write) means the tray app, WebView2 editor, and user theme files **never run elevated**.
+- **.NET 10** runs LibreHardwareMonitor natively inside the service and powers the lightweight WinForms tray host + WebView2 editor.
+- **Non-blocking sensor polling:** `SensoresServicio` queries `VitralSensores` over the local named pipe on its own background thread so hardware polling latency (typically 150–400 ms on multi-device systems) never stalls the frame/animation loop.
+- **Velopack + custom-location scripts:** `Vitral-win-Setup.exe` handles one-click per-user installation, automatic Windows startup, and background GitHub Release updates without UAC; `Vitral-win-Portable.zip` adds `Install-Vitral.bat` for custom install directories.
+- **SkiaSharp** handles all compositing (media backgrounds, live 25 fps procedural clockfaces, native Win32 `BitBlt` Screen Mirror capture, and text/gauge overlays) and JPEG encoding. The editor preview is the exact JPEG sent to the USB panel.
 
-## Consumo
+## Resource Usage
 
-- Con un tema quieto, el motor redibuja solo cuando cambia una cifra y reenvía el
-  último JPEG cada segundo.
-- Sin pantalla conectada y sin editor, no dibuja ni lee sensores.
-- El servicio solo actualiza el hardware de los sensores que el tema usa (con el
-  editor abierto, todos).
-- Con el editor cerrado, la app pide a Windows el modo de ahorro (EcoQoS) y suelta
-  la memoria que le sobra.
-- Los videos y GIF se pasan una vez a JPEG al importarlos: reproducirlos es
-  decodificar, dibujar las cifras encima y volver a codificar.
-- En un Ryzen 5 5600T, con un GIF de 24 fps y dos cifras, el proceso de Vitral usó
-  73 MB y 0,5 % del procesador con el editor abierto.
+- On a static theme without live clockfaces or Screen Mirror, the engine only redraws when a sensor value or clock digit changes, and re-sends the last JPEG once per second to satisfy the screen's 2–3 s firmware watchdog.
+- When no screen is connected and the editor is closed, nothing is drawn and no sensors are polled.
+- With the editor closed, `VitralSensores` only updates the hardware devices referenced by the active theme's visible layers.
+- When the editor window closes, Windows Efficiency Mode (`EcoQoS`) is enabled and unused working set memory is trimmed.
+- Fullscreen games automatically throttle animations, clockfaces, and Screen Mirror layers to `1 fps` when Game Mode is enabled.
+- Videos and GIFs are decoded once to JPEG frames (`fondo.cuadros`) on import for minimal playback overhead.

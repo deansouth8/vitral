@@ -97,6 +97,7 @@ public enum FormatoReloj
 [JsonDerivedType(typeof(CapaTexto), "texto")]
 [JsonDerivedType(typeof(CapaMedidor), "medidor")]
 [JsonDerivedType(typeof(CapaReloj), "reloj")]
+[JsonDerivedType(typeof(CapaEspejo), "espejo")]
 public abstract record Capa
 {
     public string Id { get; init; } = Guid.NewGuid().ToString("N")[..8];
@@ -157,4 +158,19 @@ public sealed record CapaReloj : Capa
     public string Fuente { get; init; } = "barlow";
     public Alineacion Alineacion { get; init; } = Alineacion.Centro;
     public bool Velo { get; init; }
+}
+
+public sealed record CapaEspejo : Capa
+{
+    public int Monitor { get; init; }
+    public float Ancho { get; init; } = 640;
+    public float Alto { get; init; } = 480;
+    public AjusteFondo Ajuste { get; init; } = AjusteFondo.Contener;
+    public float Radio { get; init; }
+    public int Fps { get; init; } = 20;
+    public bool Recortar { get; init; }
+    public float RecorteX { get; init; }
+    public float RecorteY { get; init; }
+    public float RecorteAncho { get; init; } = 100;
+    public float RecorteAlto { get; init; } = 100;
 }

@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Security issue / Problema de seguridad
-    url: https://github.com/Ntropicsam/vitral/security/advisories/new
-    about: Report it privately, please. / Repórtalo en privado, por favor.
+  - name: Security issue
+    url: https://github.com/deansouth8/vitral/security/advisories/new
+    about: Please report security issues privately.

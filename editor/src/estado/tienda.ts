@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { enviar } from "../puente/puente";
-import type { AjustesVitral, DeVitral, EstadoPantalla, ModeloElegible, TemaResumen } from "../puente/tipos";
+import type { AjustesVitral, DeVitral, EstadoPantalla, ModeloElegible, MonitorInfo, TemaResumen } from "../puente/tipos";
 import type { Caja, SensorInfo, Tema } from "../tema/tipos";
 
 export interface Estado {
@@ -16,6 +16,7 @@ export interface Estado {
   legibilidad: { capaId: string | null; contraste: number; suficiente: boolean } | null;
   ajustes: AjustesVitral;
   modelos: ModeloElegible[];
+  monitores: MonitorInfo[];
   dialogo: "ajustes" | "nuevo" | "galeria" | "galeria-carrusel" | null;
   seleccion: string | null;
   guardado: "guardado" | "pendiente";
@@ -49,6 +50,7 @@ const inicial: Estado = {
     actualizacion: { instalado: false, nueva: null, revisando: false },
   },
   modelos: [],
+  monitores: [],
   dialogo: null,
   seleccion: null,
   guardado: "guardado",
@@ -131,6 +133,9 @@ export function recibir(m: DeVitral): void {
       break;
     case "modelos":
       cambiar({ modelos: m.lista });
+      break;
+    case "monitores":
+      cambiar({ monitores: m.lista });
       break;
     case "error":
       cambiar({ error: m.mensaje, importando: null });

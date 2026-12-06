@@ -9,7 +9,7 @@ import type { AjusteFondo, Capa, Distribucion, EstiloFondoReloj } from "../../te
 import { SelectorColor } from "../ui/Color";
 import { CampoTexto, Deslizador, Segmentos, Selector } from "../ui/Controles";
 import { ID_FONDO } from "../PanelCapas";
-import { CamposMedidor, CamposReloj, CamposSensor, CamposTexto } from "./Campos";
+import { CamposEspejo, CamposMedidor, CamposReloj, CamposSensor, CamposTexto } from "./Campos";
 
 const ESTILOS_RELOJ: EstiloFondoReloj[] = ["Cronografo", "Orbital", "Radar", "Minimal", "Matriz"];
 
@@ -208,7 +208,7 @@ export function CamposPantalla() {
 }
 
 function claveLegibilidad(capa: Capa | null): string | null {
-  if (!capa || capa.tipo === "medidor") return null;
+  if (!capa || capa.tipo === "medidor" || capa.tipo === "espejo") return null;
   const etiqueta = capa.tipo === "sensor" ? `${capa.etiqueta}|${capa.tamanoEtiqueta}|${capa.posicionEtiqueta}|${capa.fuenteEtiqueta}` : "";
   const extra = capa.tipo === "texto"
     ? capa.texto
@@ -247,6 +247,7 @@ export function Inspector() {
             {capa.tipo === "texto" && <CamposTexto capa={capa} />}
             {capa.tipo === "medidor" && <CamposMedidor capa={capa} />}
             {capa.tipo === "reloj" && <CamposReloj capa={capa} />}
+            {capa.tipo === "espejo" && <CamposEspejo capa={capa} />}
           </>
         ) : (
           <p className="text-texto-3">{t("inspector.vacio")}</p>

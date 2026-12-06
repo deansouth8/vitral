@@ -4,9 +4,9 @@ import { useT } from "../../i18n";
 import { textoSensor } from "../../tema/formato";
 import { FUENTES } from "../../tema/fuentes";
 import { actualizarCapa } from "../../tema/operaciones";
-import type { Alineacion, Capa, CapaMedidor, CapaReloj, CapaSensor, CapaTexto, FormatoReloj, FormatoValor, PosicionEtiqueta } from "../../tema/tipos";
+import type { AjusteFondo, Alineacion, Capa, CapaEspejo, CapaMedidor, CapaReloj, CapaSensor, CapaTexto, FormatoReloj, FormatoValor, PosicionEtiqueta } from "../../tema/tipos";
 import { SelectorColor } from "../ui/Color";
-import { Campo, CampoNumero, CampoTexto, Casilla, Deslizador, Segmentos } from "../ui/Controles";
+import { Campo, CampoNumero, CampoTexto, Casilla, Deslizador, Segmentos, Selector } from "../ui/Controles";
 import { BuscadorSensor } from "./BuscadorSensor";
 
 function useCambiar(capa: Capa) {
@@ -202,6 +202,108 @@ export function CamposMedidor({ capa }: { capa: CapaMedidor }) {
           <SelectorFuente etiqueta={t("inspector.fuente")} valor={capa.fuente} muestra="38%" onCambio={(fuente) => cambiar({ fuente })} />
         </>
       )}
+    </>
+  );
+}
+
+export function CamposEspejo({ capa }: { capa: CapaEspejo }) {
+  const t = useT();
+  const cambiar = useCambiar(capa);
+  const temaAncho = useEstado((e) => e.tema?.ancho ?? 640);
+  const temaAlto = useEstado((e) => e.tema?.alto ?? 480);
+  const monitores = useEstado((e) => e.monitores);
+
+  const opcionesMonitor = monitores.length > 0
+    ? monitores.map((m) => ({
+        valor: String(m.indice),
+        texto: `${t("espejo.monitorNombre", { n: m.indice + 1, ancho: m.ancho, alto: m.alto })}${m.principal ? ` (${t("espejo.principal")})` : ""}`,
+      }))
+    : [{ valor: "0", texto: `${t("espejo.monitor")} 1` }];
+
+  return (
+    <>
+      <Selector
+        etiqueta={t("espejo.monitor")}
+        valor={String(capa.monitor)}
+        grupos={[{ titulo: t("espejo.monitor"), opciones: opcionesMonitor }]}
+        onCambio={(v) => cambiar({ monitor: Number(v) })}
+      />
+      <div className="grid grid-cols-2 gap-1.5">
+        <button
+          type="button"
+          onClick={() => cambiar({ x: 0, y: 0, ancho: temaAncho, alto: temaAlto, radio: 0 })}
+          className="h-8 rounded-control border border-borde px-2 text-[12px] text-texto-2 hover:border-borde-fuerte hover:bg-realce hover:text-texto"
+        >
+          {t("espejo.llenarPantalla")}
+        </button>
+        <button
+          type="button"
+          onClick={() => cambiar({ x: Math.round(temaAncho * 0.04), y: Math.round(temaAlto * 0.04), ancho: Math.round(temaAncho * 0.5), alto: Math.round(temaAlto * 0.5), radio: 14 })}
+          className="h-8 rounded-control border border-borde px-2 text-[12px] text-texto-2 hover:border-borde-fuerte hover:bg-realce hover:text-texto"
+        >
+          {t("espejo.pip")}
+        </button>
+      </div>
+      <Segmentos<AjusteFondo>
+        etiqueta={t("fondo.ajuste")}
+        valor={capa.ajuste}
+        onCambio={(ajuste) => cambiar({ ajuste })}
+        opciones={[
+          { valor: "Cubrir", texto: t("fondo.llenar") },
+          { valor: "Contener", texto: t("fondo.entero") },
+          { valor: "Estirar", texto: t("fondo.estirar") },
+        ]}
+      />
+      <Deslizador etiqueta={t("espejo.fps")} valor={capa.fps} min={1} max={30} unidad=" fps" onCambio={(fps) => cambiar({ fps })} />
+      <Deslizador etiqueta={t("espejo.ancho")} valor={capa.ancho} min={64} max={temaAncho} unidad=" px" onCambio={(ancho) => cambiar({ ancho })} />
+      <Deslizador etiqueta={t("espejo.alto")} valor={capa.alto} min={48} max={temaAlto} unidad=" px" onCambio={(alto) => cambiar({ alto })} />
+      <Deslizador etiqueta={t("espejo.esquinas")} valor={capa.radio} min={0} max={60} unidad=" px" onCambio={(radio) => cambiar({ radio })} />
+      <Seccion titulo={t("espejo.recortar")}>
+        <Casilla etiqueta={t("espejo.recortar")} marcada={capa.recortar} onCambio={(recortar) => cambiar({ recortar })} />
+        {capa.recortar && (
+          <>
+            <Deslizador
+              etiqueta={t("espejo.recorteX")}
+              valor={capa.recorteX}
+              min={0}
+              max={95}
+              unidad=" %"
+              onCambio={(recorteX) => cambiar({ recorteX, recorteAncho: Math.min(capa.recorteAncho, 100 - recorteX) })}
+            />
+            <Deslizador
+              etiqueta={t("espejo.recorteY")}
+              valor={capa.recorteY}
+              min={0}
+              max={95}
+              unidad=" %"
+              onCambio={(recorteY) => cambiar({ recorteY, recorteAlto: Math.min(capa.recorteAlto, 100 - recorteY) })}
+            />
+            <Deslizador
+              etiqueta={t("espejo.recorteAncho")}
+              valor={capa.recorteAncho}
+              min={5}
+              max={Math.max(5, 100 - capa.recorteX)}
+              unidad=" %"
+              onCambio={(recorteAncho) => cambiar({ recorteAncho })}
+            />
+            <Deslizador
+              etiqueta={t("espejo.recorteAlto")}
+              valor={capa.recorteAlto}
+              min={5}
+              max={Math.max(5, 100 - capa.recorteY)}
+              unidad=" %"
+              onCambio={(recorteAlto) => cambiar({ recorteAlto })}
+            />
+            <button
+              type="button"
+              onClick={() => cambiar({ recorteX: 0, recorteY: 0, recorteAncho: 100, recorteAlto: 100 })}
+              className="h-8 rounded-control border border-borde px-2 text-[12px] text-texto-2 hover:border-borde-fuerte hover:text-texto"
+            >
+              {t("espejo.restablecerRecorte")}
+            </button>
+          </>
+        )}
+      </Seccion>
     </>
   );
 }

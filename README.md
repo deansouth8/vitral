@@ -57,6 +57,7 @@ temperatures.
 
 - **Theme Gallery.** Full-window modal gallery with category tabs (*All, Custom, Clockfaces, Community, Gallery, Tech, HUD, Light, Nature, Static*), instant search, large lazy-loaded 4:3 thumbnails, and a compact sidebar strip so hundreds of themes stay fast and organized.
 - **Animated Clockfaces.** Live 25 fps procedural clockface backgrounds rendered natively with SkiaSharp (*Chronograph, Orbital, Radar, Swiss Minimal, Cyber Ring*) synced to real time—with customizable accent & background colors, full layout frame support, Carousel compatibility, and full overlay layer support (CPU/GPU temps, Digital Clock, Text, and Gauges right on top).
+- **Screen Mirror Layer.** Native Win32 `BitBlt` live desktop mirror layer right inside Vitral—choose any connected display (auto-detected with real resolutions), switch between **Fill screen** or rounded **PiP corner**, pick **Fill / Fit / Stretch**, tune frame rate (`1–30 fps`, dropping to `1 fps` in Game Mode), crop to any `%` region of your display (great for VLC, YouTube, Spotify, or dashboards), stack CPU/GPU/Clock overlays on top, and include it in your **Carousel**.
 - **Carousel Rotation.** NZXT-style Carousel bar right in the center panel: pick themes from the Theme Gallery (including repeats), set the rotation interval (`5s`–`5m`), reorder or remove slots, and toggle rotation on. Persists in `ajustes.json` and keeps rotating in the tray and after Windows restarts.
 - **Digital Clock Layer.** Dedicated Clock layer alongside Sensor, Text, and Gauge with 12h/24h format, optional seconds & date, all 8 bundled fonts, sizing, alignment, color, dark backdrop, and readability contrast check.
 - **Smooth Stutter-Free Animations.** Moved `VitralSensores` named-pipe polling onto a dedicated background thread so 1-second hardware sensor reads never pause or hitch animated themes.
@@ -144,7 +145,7 @@ image it receives, so a program has to keep sending frames. TRCC stops when you
 close it; Vitral keeps sending from the tray.
 
 **Can I use my TRCC themes?**
-Yes. In the editor, select **Fondo** (background) and pick the `Theme.zt` file of a
+Yes. In the editor, select **Background** and pick the `Theme.zt` file of a
 TRCC theme, found in `C:\TRCCCAP\Data\USBLCD\Theme<width><height>\<theme>\`.
 
 **Can I put a GIF or a video on my AIO screen?**

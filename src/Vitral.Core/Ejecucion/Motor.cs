@@ -106,10 +106,14 @@ public sealed class Motor : IDisposable
             _carpeta = carpeta;
             _marcaFondo = marca;
             _cuadro = 0;
-            _proximoCuadro = _reloj.Milisegundos + (tema.Fondo.Tipo == TipoFondo.Reloj ? 40 : _fondo.DuracionMs(0));
+            _proximoCuadro = _reloj.Milisegundos + (IntervaloVivoMs(tema) ?? _fondo.DuracionMs(0));
         }
         _tema = tema;
         _firma = null;
+        if (IntervaloVivoMs(tema) is { } vivo)
+        {
+            _proximoCuadro = Math.Min(_proximoCuadro, _reloj.Milisegundos + vivo);
+        }
         _sensoresDelTema = SensoresUsados(tema);
         AvisarInteres();
         _proximaLectura = 0;
@@ -296,15 +300,15 @@ public sealed class Motor : IDisposable
         {
             return;
         }
-        if (_tema.Fondo.Tipo == TipoFondo.Reloj)
+        if (IntervaloVivoMs(_tema) is { } vivoMs && _fondo.Cantidad <= 1)
         {
             if (ahora < _proximoCuadro)
             {
                 return;
             }
-            var duracionReloj = ModoLento ? CuadroModoLentoMs : 40;
+            var duracionViva = ModoLento ? Math.Max(CuadroModoLentoMs, vivoMs) : vivoMs;
             _cuadro = (_cuadro + 1) % 1000;
-            _proximoCuadro = ahora - _proximoCuadro > 1000 ? ahora + duracionReloj : _proximoCuadro + duracionReloj;
+            _proximoCuadro = ahora - _proximoCuadro > 1000 ? ahora + duracionViva : _proximoCuadro + duracionViva;
             return;
         }
         if (_fondo.Cantidad <= 1 || ahora < _proximoCuadro)
@@ -312,8 +316,27 @@ public sealed class Motor : IDisposable
             return;
         }
         _cuadro = (_cuadro + 1) % _fondo.Cantidad;
-        var duracion = ModoLento ? Math.Max(CuadroModoLentoMs, _fondo.DuracionMs(_cuadro)) : _fondo.DuracionMs(_cuadro);
+        var baseDuracion = _fondo.DuracionMs(_cuadro);
+        if (IntervaloVivoMs(_tema) is { } minVivo)
+        {
+            baseDuracion = Math.Min(baseDuracion, minVivo);
+        }
+        var duracion = ModoLento ? Math.Max(CuadroModoLentoMs, baseDuracion) : baseDuracion;
         _proximoCuadro = ahora - _proximoCuadro > 1000 ? ahora + duracion : _proximoCuadro + duracion;
+    }
+
+    private static int? IntervaloVivoMs(Tema tema)
+    {
+        int? ms = tema.Fondo.Tipo == TipoFondo.Reloj ? 40 : null;
+        foreach (var capa in tema.Capas)
+        {
+            if (capa is CapaEspejo { Visible: true } espejo)
+            {
+                var periodo = Math.Max(33, 1000 / Math.Clamp(espejo.Fps, 1, 30));
+                ms = ms is { } actual ? Math.Min(actual, periodo) : periodo;
+            }
+        }
+        return ms;
     }
 
     private string Firma()
@@ -389,7 +412,7 @@ public sealed class Motor : IDisposable
         if (alguienMira)
         {
             siguiente = Math.Min(siguiente, _proximaLectura);
-            if (!_pausado && (_fondo.Cantidad > 1 || _tema.Fondo.Tipo == TipoFondo.Reloj))
+            if (!_pausado && (_fondo.Cantidad > 1 || IntervaloVivoMs(_tema) is not null))
             {
                 siguiente = Math.Min(siguiente, _proximoCuadro);
             }

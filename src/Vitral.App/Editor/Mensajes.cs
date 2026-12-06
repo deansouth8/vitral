@@ -70,6 +70,11 @@ internal static class Mensajes
         lista = modelos.Select(m => new { clave = m.Clave, nombre = m.Modelo.Nombre, ancho = m.Modelo.Ancho, alto = m.Modelo.Alto }),
     });
 
+    public static string Monitores(IReadOnlyList<InfoMonitor> monitores) => Armar("monitores", new
+    {
+        lista = monitores.Select(m => new { indice = m.Indice, x = m.X, y = m.Y, ancho = m.Ancho, alto = m.Alto, principal = m.Principal }),
+    });
+
     public static string Error(string mensaje) => Armar("error", new { mensaje });
 
     private static string Armar(string tipo, object datos)

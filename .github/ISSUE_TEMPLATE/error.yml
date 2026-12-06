@@ -1,29 +1,30 @@
-name: Bug / Error
-description: Something doesn't work as it should. / Algo no funciona como debería.
-title: "[Error] "
-labels: ["error"]
+name: Bug report
+description: Something isn't working as expected.
+title: "[Bug] "
+labels: ["bug"]
 body:
   - type: textarea
-    id: que
+    id: description
     attributes:
-      label: What happened / Qué pasó
-      description: What you did, what you expected and what you saw. / Qué hiciste, qué esperabas y qué viste.
+      label: What happened
+      description: What you did, what you expected, and what actually happened.
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Vitral version / Versión de Vitral
-      placeholder: 0.1.1
+      label: Vitral version
+      placeholder: 0.2.3
     validations:
       required: true
   - type: input
-    id: modelo
+    id: model
     attributes:
-      label: Cooler model / Modelo de la líquida
+      label: Cooler model
+      placeholder: Mjolnir Vision Pro
   - type: textarea
-    id: registro
+    id: log
     attributes:
-      label: Log / Registro
-      description: The last lines of %LOCALAPPDATA%\VitralDatos\vitral.log
+      label: Log
+      description: Paste the last lines of %LOCALAPPDATA%\VitralDatos\vitral.log (and C:\Program Files\Vitral\Sensores\sensores.log if sensor-related).
       render: text
