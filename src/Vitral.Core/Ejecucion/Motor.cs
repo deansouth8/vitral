@@ -327,10 +327,14 @@ public sealed class Motor : IDisposable
 
     private static int? IntervaloVivoMs(Tema tema)
     {
-        int? ms = tema.Fondo.Tipo == TipoFondo.Reloj ? 40 : null;
+        int? ms = null;
         foreach (var capa in tema.Capas)
         {
-            if (capa is CapaEspejo { Visible: true } espejo)
+            if (capa is CapaEsfera { Visible: true })
+            {
+                ms = ms is { } actual ? Math.Min(actual, 40) : 40;
+            }
+            else if (capa is CapaEspejo { Visible: true } espejo)
             {
                 var periodo = Math.Max(33, 1000 / Math.Clamp(espejo.Fps, 1, 30));
                 ms = ms is { } actual ? Math.Min(actual, periodo) : periodo;

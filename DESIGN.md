@@ -7,12 +7,13 @@ Internally, the editor is called the "Light Table": the cooler screen sits front
 A three-column window with a single top bar:
 
 - **Top bar:** Theme name and save status; quick **Gallery** button; live screen status (model, resolution, current FPS); one primary accent action (**Show on the screen**); and Settings.
-- **Left column — Layers & Themes:** Layers stacked top-to-bottom with live sensor readouts right beside each item, layer add buttons (**Sensor**, **Clock**, **Text**, **Gauge**, **Screen Mirror**), and a compact **Your themes** quick strip plus **Browse all** button for the full-window **Theme Gallery** modal (category tabs + search + lazy-loaded 4:3 thumbnails).
+- **Left column — Layers & Themes:** Layers stacked top-to-bottom with live sensor readouts right beside each item, layer add buttons (**Sensor**, **Clock**, **Text**, **Gauge**, **Clockface**, **Screen Mirror**), and a compact **Your themes** quick strip plus **Browse all** button for the full-window **Theme Gallery** modal (category tabs + search + lazy-loaded 4:3 thumbnails).
 - **Center column — Live Canvas & Carousel:** The exact JPEG sent to the USB panel, displayed at its native aspect ratio. Click layers in the list or directly on the canvas to select, drag with snap guides, or drag the corner handle to resize. Below the canvas sits the animation timeline (play/pause, frame scrubbing) and the NZXT-style **Carousel** rotation bar (on/off switch, duration selector, horizontal thumbnail slots, reorder/remove controls, and Gallery picker).
 - **Right column — Inspector:** Context-sensitive controls for the selected layer or background:
   - **Sensor / Text / Digital Clock:** Sensor picker, short/detailed format or 12h/24h clock options, 8 bundled fonts, size, alignment, color, and **Readability** contrast measurement against the brightest background frame with a one-click dark backdrop when contrast drops below `4.5:1`.
+  - **Clockface:** Style picker (*Chronograph, Orbital, Radar, Swiss Minimal, Cyber Ring*), size slider, Center action, rotation (`0°/90°/180°/270°`), independent color pickers (seconds/accent, hour hand/ring, minute hand/ring, ticks & rings), and optional dial backdrop color + opacity (`0%–100%`).
   - **Screen Mirror:** Display selector (auto-detected physical resolutions), Fill screen / PiP presets, Fit mode (`Fill`, `Fit`, `Stretch`), frame rate (`1–30 fps`), corner radius, and `%` display region crop.
-  - **Background:** Media upload (image, GIF, video, `Theme.zt`), **Animated clockface** toggle (5 live SkiaSharp styles + accent color), layout frame presets, and background color.
+  - **Background:** Media upload (image, GIF, video, `Theme.zt`), layout frame presets, fit mode, and background color.
   - **Display footer:** Brightness slider and display rotation.
 
 Readability is a core differentiator from TRCC, where temperatures frequently disappear into bright backgrounds: Vitral measures contrast automatically and warns you whenever text becomes hard to read.

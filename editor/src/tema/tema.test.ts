@@ -71,9 +71,12 @@ describe("operaciones sobre el tema", () => {
   it("el tamaño de la manija respeta los topes de Vitral", () => {
     const texto = crearCapa("texto", vacio, sensores);
     const medidor = crearCapa("medidor", vacio, sensores);
+    const esfera = crearCapa("esfera", vacio, sensores);
     expect(conTamano(texto, 2)).toEqual({ tamano: 8 });
     expect(conTamano(texto, 9999)).toEqual({ tamano: 400 });
     expect(conTamano(medidor, 300.4)).toEqual({ ancho: 300 });
+    expect(conTamano(esfera, 20)).toEqual({ tamano: 64 });
+    expect(conTamano(esfera, 380.4)).toEqual({ tamano: 380 });
   });
 
   it("etiqueta corta según el hardware", () => {

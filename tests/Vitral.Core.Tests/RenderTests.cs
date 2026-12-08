@@ -149,4 +149,58 @@ public class RenderTests
         var r = c.Componer(Entrada(tema), 640, 480, AjustesSalida.PorDefecto);
         Assert.Single(r.Cajas);
     }
+
+    [Theory]
+    [InlineData(EstiloFondoReloj.Cronografo)]
+    [InlineData(EstiloFondoReloj.Orbital)]
+    [InlineData(EstiloFondoReloj.Radar)]
+    [InlineData(EstiloFondoReloj.Minimal)]
+    [InlineData(EstiloFondoReloj.Matriz)]
+    public void Esfera_como_capa_se_dibuja_sobre_fondo_y_respeta_transparencia(EstiloFondoReloj estilo)
+    {
+        var capa = new CapaEsfera
+        {
+            Id = "cf1",
+            Estilo = estilo,
+            X = 120,
+            Y = 40,
+            Tamano = 400,
+            ColorAcento = "#00ff88",
+            ColorHora = "#ffffff",
+            ColorMinuto = "#ffd000",
+            ColorMarcas = "#88aaff",
+            ColorFondo = "#101010",
+            OpacidadFondo = 0,
+            Rotacion = 90,
+        };
+        var tema = new Tema { Fondo = new Fondo { Color = "#224488" }, Capas = [capa] };
+        var normalizado = ValidadorTemas.Normalizar(tema);
+        using var c = new Compositor();
+        var r = c.Componer(Entrada(normalizado), 640, 480, AjustesSalida.PorDefecto);
+        var caja = Assert.Single(r.Cajas);
+        Assert.Equal(("cf1", 120f, 40f, 400f, 400f), (caja.Id, caja.X, caja.Y, caja.Ancho, caja.Alto));
+        using var mapa = Decodificar(r.Pantalla);
+        var esquina = mapa.GetPixel(10, 10);
+        Assert.True(esquina.Blue > esquina.Red + 40);
+    }
+
+    [Fact]
+    public void Fondo_reloj_legado_se_migra_a_capa_esfera_y_limpia_el_fondo()
+    {
+        var legado = new Tema
+        {
+            Fondo = new Fondo { Tipo = TipoFondo.Reloj, Color = "#06100c", EstiloReloj = EstiloFondoReloj.Radar, ColorAcento = "#34f59a" },
+            Capas = [new CapaTexto { Id = "t1", Texto = "Hola" }],
+        };
+        var normalizado = ValidadorTemas.Normalizar(legado);
+        Assert.Equal(TipoFondo.Color, normalizado.Fondo.Tipo);
+        Assert.Null(normalizado.Fondo.EstiloReloj);
+        Assert.Null(normalizado.Fondo.ColorAcento);
+        Assert.Equal(2, normalizado.Capas.Count);
+        var esfera = Assert.IsType<CapaEsfera>(normalizado.Capas[0]);
+        Assert.Equal(EstiloFondoReloj.Radar, esfera.Estilo);
+        Assert.Equal("#34f59a", esfera.ColorAcento);
+        var json = SerializadorTemas.Escribir(normalizado);
+        Assert.DoesNotContain("estiloReloj", json, StringComparison.OrdinalIgnoreCase);
+    }
 }

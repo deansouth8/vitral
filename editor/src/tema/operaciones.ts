@@ -1,4 +1,4 @@
-import type { Capa, CapaEspejo, CapaMedidor, CapaReloj, CapaSensor, CapaTexto, SensorInfo, Tema, TipoCapa } from "./tipos";
+import type { Capa, CapaEsfera, CapaEspejo, CapaMedidor, CapaReloj, CapaSensor, CapaTexto, SensorInfo, Tema, TipoCapa } from "./tipos";
 
 export const COLORES = [
   { nombre: "Hueso", valor: "#f4efe6" },
@@ -25,7 +25,7 @@ export function crearCapa(
   tipo: TipoCapa,
   tema: Tema,
   sensores: readonly SensorInfo[],
-  nombres: Record<TipoCapa, string> = { sensor: "Sensor", texto: "Texto", medidor: "Medidor", reloj: "Reloj", espejo: "Espejo" },
+  nombres: Record<TipoCapa, string> = { sensor: "Sensor", texto: "Texto", medidor: "Medidor", reloj: "Reloj", esfera: "Esfera", espejo: "Espejo" },
 ): Capa {
   const id = nuevoId(tema.capas.map((c) => c.id));
   const base = { id, visible: true, x: Math.round(tema.ancho / 2), y: Math.round(tema.alto / 3) };
@@ -100,6 +100,27 @@ export function crearCapa(
         fuente: "barlow",
         alineacion: "Centro",
         velo: false,
+      };
+      return capa;
+    }
+    case "esfera": {
+      const tamano = Math.round(Math.min(tema.ancho, tema.alto) * 0.85);
+      const capa: CapaEsfera = {
+        id,
+        visible: true,
+        x: Math.round((tema.ancho - tamano) / 2),
+        y: Math.round((tema.alto - tamano) / 2),
+        tipo: "esfera",
+        nombre: nombres.esfera,
+        estilo: "Cronografo",
+        tamano,
+        colorAcento: "#6ea8ff",
+        colorHora: "#f4efe6",
+        colorMinuto: "#e6ebf5",
+        colorMarcas: "#9aa3b5",
+        colorFondo: "#0b0e14",
+        opacidadFondo: 45,
+        rotacion: 0,
       };
       return capa;
     }
@@ -185,6 +206,9 @@ export function conTamano(capa: Capa, valor: number): Partial<Capa> {
     const proporcion = capa.alto / Math.max(1, capa.ancho);
     const alto = Math.round(Math.min(4096, Math.max(32, ancho * proporcion)));
     return { ancho, alto };
+  }
+  if (capa.tipo === "esfera") {
+    return { tamano: Math.round(Math.min(2048, Math.max(64, valor))) };
   }
   const v = Math.round(Math.min(capa.tipo === "medidor" ? 2000 : 400, Math.max(capa.tipo === "medidor" ? 16 : 8, valor)));
   return capa.tipo === "medidor" ? { ancho: v } : { tamano: v };

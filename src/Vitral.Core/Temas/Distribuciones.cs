@@ -15,7 +15,14 @@ public enum Distribucion
 
 public static class Distribuciones
 {
-    public static Tema Crear(Distribucion distribucion, string nombre, IReadOnlyList<SensorInfo> sensores, int ancho, int alto)
+    public static Tema Crear(
+        Distribucion distribucion,
+        string nombre,
+        IReadOnlyList<SensorInfo> sensores,
+        int ancho,
+        int alto,
+        string nombreCargaCpu = "CPU Load",
+        string nombreFirma = "Signature")
     {
         ArgumentNullException.ThrowIfNull(sensores);
         var cpu = Sugerencias.TemperaturaCpu(sensores);
@@ -37,7 +44,7 @@ public static class Distribuciones
                 Fondo = new Fondo { Color = "#0d0f14", Marco = new Marco(60, 40, 520, 300), RadioMarco = 18 },
                 Capas = [Cifra("CPU", cpu, 190, 370, Alineacion.Centro, 64, posicion: PosicionEtiqueta.Lado), Cifra("GPU", gpu, 450, 370, Alineacion.Centro, 64, "#7ad3ff", PosicionEtiqueta.Lado)],
             },
-            Distribucion.SoloDatos => TemasIniciales.Plantilla(sensores),
+            Distribucion.SoloDatos => TemasIniciales.Plantilla(sensores, nombreCargaCpu: nombreCargaCpu, nombreFirma: nombreFirma, nombreTema: nombre),
             _ => TemasIniciales.Basico(nombre, cpu, gpu),
         };
         return TemasIniciales.Escalar(baseTema with { Nombre = nombre }, ancho, alto);

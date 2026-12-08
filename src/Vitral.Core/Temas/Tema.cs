@@ -51,8 +51,13 @@ public sealed record Fondo
     public AjusteFondo Ajuste { get; init; } = AjusteFondo.Cubrir;
     public Marco? Marco { get; init; }
     public float RadioMarco { get; init; }
-    public EstiloFondoReloj EstiloReloj { get; init; } = EstiloFondoReloj.Cronografo;
-    public string ColorAcento { get; init; } = "#6ea8ff";
+
+    // Legacy v0.2.0–0.2.3 properties kept only for reading old themes (auto-migrated to CapaEsfera in ValidadorTemas).
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EstiloFondoReloj? EstiloReloj { get; init; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ColorAcento { get; init; }
 }
 
 [JsonConverter(typeof(JsonStringEnumConverter<Alineacion>))]
@@ -97,6 +102,7 @@ public enum FormatoReloj
 [JsonDerivedType(typeof(CapaTexto), "texto")]
 [JsonDerivedType(typeof(CapaMedidor), "medidor")]
 [JsonDerivedType(typeof(CapaReloj), "reloj")]
+[JsonDerivedType(typeof(CapaEsfera), "esfera")]
 [JsonDerivedType(typeof(CapaEspejo), "espejo")]
 public abstract record Capa
 {
@@ -158,6 +164,19 @@ public sealed record CapaReloj : Capa
     public string Fuente { get; init; } = "barlow";
     public Alineacion Alineacion { get; init; } = Alineacion.Centro;
     public bool Velo { get; init; }
+}
+
+public sealed record CapaEsfera : Capa
+{
+    public EstiloFondoReloj Estilo { get; init; } = EstiloFondoReloj.Cronografo;
+    public float Tamano { get; init; } = 360;
+    public string ColorAcento { get; init; } = "#6ea8ff";
+    public string ColorHora { get; init; } = "#f4efe6";
+    public string ColorMinuto { get; init; } = "#e6ebf5";
+    public string ColorMarcas { get; init; } = "#9aa3b5";
+    public string ColorFondo { get; init; } = "#0b0e14";
+    public int OpacidadFondo { get; init; } = 45;
+    public int Rotacion { get; init; }
 }
 
 public sealed record CapaEspejo : Capa

@@ -37,6 +37,7 @@ public static class Escena
                 CapaTexto t => DibujarTexto(lienzo, t),
                 CapaMedidor m => DibujarMedidor(lienzo, m, e),
                 CapaReloj r => DibujarReloj(lienzo, r),
+                CapaEsfera ef => DibujarEsfera(lienzo, ef),
                 CapaEspejo es => DibujarEspejo(lienzo, es),
                 _ => null,
             };
@@ -55,24 +56,6 @@ public static class Escena
         ArgumentNullException.ThrowIfNull(fondo);
         var colorFondo = SKColor.Parse(tema.Fondo.Color);
         lienzo.Clear(colorFondo);
-        if (tema.Fondo.Tipo == TipoFondo.Reloj)
-        {
-            var marcoReloj = tema.Fondo.Marco ?? new Marco(0, 0, tema.Ancho, tema.Alto);
-            var areaReloj = new SKRect(marcoReloj.X, marcoReloj.Y, marcoReloj.X + marcoReloj.Ancho, marcoReloj.Y + marcoReloj.Alto);
-            lienzo.Save();
-            if (tema.Fondo.RadioMarco > 0)
-            {
-                using var redondeado = new SKRoundRect(areaReloj, tema.Fondo.RadioMarco);
-                lienzo.ClipRoundRect(redondeado, antialias: true);
-            }
-            else
-            {
-                lienzo.ClipRect(areaReloj);
-            }
-            RelojAnimado.Dibujar(lienzo, areaReloj, tema.Fondo.EstiloReloj, colorFondo, SKColor.Parse(tema.Fondo.ColorAcento), DateTime.Now);
-            lienzo.Restore();
-            return;
-        }
         var imagen = fondo.Imagen(cuadro);
         if (imagen is null)
         {
@@ -256,6 +239,26 @@ public static class Escena
 
     private static CajaCapa CajaReloj(CapaReloj r, LineaTexto linea) =>
         new(r.Id, LineaTexto.Izquierda(r.X, linea.Ancho, r.Alineacion), r.Y, linea.Ancho, linea.AltoMayuscula);
+
+    private static CajaCapa DibujarEsfera(SKCanvas lienzo, CapaEsfera ef)
+    {
+        var area = new SKRect(ef.X, ef.Y, ef.X + ef.Tamano, ef.Y + ef.Tamano);
+        var paleta = new PaletaReloj(
+            SKColor.Parse(ef.ColorFondo),
+            (byte)Math.Round(Math.Clamp(ef.OpacidadFondo, 0, 100) * 2.55f),
+            SKColor.Parse(ef.ColorAcento),
+            SKColor.Parse(ef.ColorHora),
+            SKColor.Parse(ef.ColorMinuto),
+            SKColor.Parse(ef.ColorMarcas));
+        lienzo.Save();
+        if (ef.Rotacion != 0)
+        {
+            lienzo.RotateDegrees(ef.Rotacion, area.MidX, area.MidY);
+        }
+        RelojAnimado.Dibujar(lienzo, area, ef.Estilo, paleta, DateTime.Now);
+        lienzo.Restore();
+        return new CajaCapa(ef.Id, ef.X, ef.Y, ef.Tamano, ef.Tamano);
+    }
 
     private static CajaCapa DibujarEspejo(SKCanvas lienzo, CapaEspejo es)
     {

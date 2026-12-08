@@ -32,6 +32,9 @@ internal static class Textos
         ["error.disco"] = ("No se pudo guardar en el disco: {0}", "Could not save to disk: {0}"),
         ["error.otro"] = ("Algo salió mal: {0}", "Something went wrong: {0}"),
         ["temaNuevo"] = ("Tema nuevo", "New theme"),
+        ["temaPlantilla"] = ("Plantilla inicial", "Default"),
+        ["capa.cargaCpu"] = ("Carga de la CPU", "CPU Load"),
+        ["capa.firma"] = ("Firma", "Signature"),
         ["webview"] = ("Para el editor hace falta WebView2 de Microsoft, que viene con Windows 11. Instálalo desde go.microsoft.com/fwlink/p/?LinkId=2124703.", "The editor needs Microsoft WebView2, included with Windows 11. Get it from go.microsoft.com/fwlink/p/?LinkId=2124703."),
     };
 

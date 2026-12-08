@@ -17,18 +17,24 @@ public static class TemasIniciales
         ],
     };
 
-    public static Tema Plantilla(IReadOnlyList<SensorInfo> sensores, int ancho = AnchoBase, int alto = AltoBase)
+    public static Tema Plantilla(
+        IReadOnlyList<SensorInfo> sensores,
+        int ancho = AnchoBase,
+        int alto = AltoBase,
+        string nombreCargaCpu = "CPU Load",
+        string nombreFirma = "Signature",
+        string nombreTema = "Default")
     {
         ArgumentNullException.ThrowIfNull(sensores);
         var tema = new Tema
         {
-            Nombre = "Plantilla de prueba",
+            Nombre = nombreTema,
             Fondo = new Fondo { Color = "#101319" },
             Capas =
             [
                 new CapaMedidor
                 {
-                    Nombre = "Carga de la CPU",
+                    Nombre = nombreCargaCpu,
                     SensorId = Sugerencias.CargaCpu(sensores),
                     X = 40,
                     Y = 110,
@@ -39,7 +45,7 @@ public static class TemasIniciales
                 },
                 new CapaSensor { Nombre = "CPU", Etiqueta = "CPU", SensorId = Sugerencias.TemperaturaCpu(sensores), X = 600, Y = 70, Tamano = 96, Alineacion = Alineacion.Derecha },
                 new CapaSensor { Nombre = "GPU", Etiqueta = "GPU", SensorId = Sugerencias.TemperaturaGpu(sensores), X = 600, Y = 260, Tamano = 96, Color = "#7ad3ff", Alineacion = Alineacion.Derecha },
-                new CapaTexto { Nombre = "Firma", Texto = "Vitral", X = 40, Y = 416, Tamano = 26, Color = "#8a919e" },
+                new CapaTexto { Nombre = nombreFirma, Texto = "Vitral", X = 40, Y = 416, Tamano = 26, Color = "#8a919e" },
             ],
         };
         return Escalar(tema, ancho, alto);

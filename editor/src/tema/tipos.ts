@@ -2,7 +2,7 @@ export type Alineacion = "Izquierda" | "Centro" | "Derecha";
 export type FormatoValor = "Corto" | "Detallado";
 export type FormatoReloj = "Hora12" | "Hora24";
 export type EstiloMedidor = "Anillo" | "Barra";
-export type TipoFondo = "Color" | "Imagen" | "Animacion" | "Reloj";
+export type TipoFondo = "Color" | "Imagen" | "Animacion";
 export type EstiloFondoReloj = "Cronografo" | "Orbital" | "Radar" | "Minimal" | "Matriz";
 export type AjusteFondo = "Cubrir" | "Contener" | "Estirar";
 export type PosicionEtiqueta = "Encima" | "Debajo" | "Lado";
@@ -69,6 +69,19 @@ export interface CapaReloj extends CapaBase {
   velo: boolean;
 }
 
+export interface CapaEsfera extends CapaBase {
+  tipo: "esfera";
+  estilo: EstiloFondoReloj;
+  tamano: number;
+  colorAcento: string;
+  colorHora: string;
+  colorMinuto: string;
+  colorMarcas: string;
+  colorFondo: string;
+  opacidadFondo: number;
+  rotacion: number;
+}
+
 export interface CapaEspejo extends CapaBase {
   tipo: "espejo";
   monitor: number;
@@ -84,7 +97,7 @@ export interface CapaEspejo extends CapaBase {
   recorteAlto: number;
 }
 
-export type Capa = CapaSensor | CapaTexto | CapaMedidor | CapaReloj | CapaEspejo;
+export type Capa = CapaSensor | CapaTexto | CapaMedidor | CapaReloj | CapaEsfera | CapaEspejo;
 export type TipoCapa = Capa["tipo"];
 
 export interface Marco {
@@ -101,8 +114,6 @@ export interface Fondo {
   ajuste: AjusteFondo;
   marco: Marco | null;
   radioMarco: number;
-  estiloReloj?: EstiloFondoReloj;
-  colorAcento?: string;
 }
 
 export interface Tema {

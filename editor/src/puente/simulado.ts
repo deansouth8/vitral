@@ -27,7 +27,7 @@ const temaInicial: Tema = {
   alto: 480,
   fondo: { tipo: "Animacion", color: "#0d0f14", archivo: "fondo.cuadros", ajuste: "Cubrir", marco: null, radioMarco: 0 },
   capas: [
-    { tipo: "medidor", id: "carga", nombre: "Carga de la CPU", visible: true, x: 40, y: 110, sensorId: "/amdcpu/0/load/0", estilo: "Anillo", minimo: 0, maximo: 100, ancho: 240, grosor: 18, color: "#ffb020", colorPista: "#262b35", mostrarValor: true, formato: "Corto", fuente: "barlow" },
+    { tipo: "medidor", id: "carga", nombre: "CPU Load", visible: true, x: 40, y: 110, sensorId: "/amdcpu/0/load/0", estilo: "Anillo", minimo: 0, maximo: 100, ancho: 240, grosor: 18, color: "#ffb020", colorPista: "#262b35", mostrarValor: true, formato: "Corto", fuente: "barlow" },
     { tipo: "sensor", id: "cpu", nombre: "CPU", visible: true, x: 600, y: 70, sensorId: sensores[0]!.id, etiqueta: "CPU", formato: "Corto", tamano: 96, color: "#f4efe6", tamanoEtiqueta: 22, colorEtiqueta: "#9aa3b5", alineacion: "Derecha", velo: false, fuente: "barlow", fuenteEtiqueta: "barlow", posicionEtiqueta: "Encima" },
     { tipo: "sensor", id: "gpu", nombre: "GPU", visible: true, x: 600, y: 260, sensorId: "/gpu-amd/0/temperature/0", etiqueta: "GPU", formato: "Corto", tamano: 96, color: "#7ad3ff", tamanoEtiqueta: 22, colorEtiqueta: "#9aa3b5", alineacion: "Derecha", velo: false, fuente: "barlow", fuenteEtiqueta: "barlow", posicionEtiqueta: "Encima" },
   ],
@@ -94,6 +94,32 @@ export function canalSimulado(): Canal {
     if (marco) cajas.push({ id: "__fondo", x: marco.x, y: marco.y, ancho: marco.ancho, alto: marco.alto });
     for (const capa of tema.capas) {
       if (!capa.visible) continue;
+      if (capa.tipo === "esfera") {
+        const r = capa.tamano * 0.44;
+        const cx = capa.x + capa.tamano / 2;
+        const cy = capa.y + capa.tamano / 2;
+        if (capa.opacidadFondo > 0) {
+          ctx.save();
+          ctx.globalAlpha = capa.opacidadFondo / 100;
+          ctx.fillStyle = capa.colorFondo;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.strokeStyle = capa.colorMarcas;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = capa.colorAcento;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx, cy - r * 0.8);
+        ctx.stroke();
+        cajas.push({ id: capa.id, x: capa.x, y: capa.y, ancho: capa.tamano, alto: capa.tamano });
+        continue;
+      }
       if (capa.tipo === "espejo") {
         ctx.fillStyle = "#1b2230";
         ctx.fillRect(capa.x, capa.y, capa.ancho, capa.alto);
@@ -240,7 +266,7 @@ export function canalSimulado(): Canal {
         break;
       case "tema.nuevo": {
         const marco = m.distribucion === "Completa" || m.distribucion === "SoloDatos" ? null : m.distribucion === "MarcoIzquierda" ? { x: 0, y: 0, ancho: 400, alto: 480 } : m.distribucion === "MarcoArriba" ? { x: 0, y: 0, ancho: 640, alto: 320 } : { x: 60, y: 40, ancho: 520, alto: 300 };
-        tema = { ...tema, nombre: "Tema nuevo", fondo: { ...tema.fondo, tipo: m.distribucion === "SoloDatos" ? "Color" : "Animacion", marco, radioMarco: 0 } };
+        tema = { ...tema, nombre: "New theme", fondo: { ...tema.fondo, tipo: m.distribucion === "SoloDatos" ? "Color" : "Animacion", marco, radioMarco: 0 } };
         idTema = `nuevo-${Date.now()}`;
         emitir({ tipo: "tema", id: idTema, tema });
         dibujar();

@@ -39,7 +39,14 @@ internal sealed class Nucleo : IDisposable
     public Tema CrearTema(Distribucion distribucion)
     {
         var (ancho, alto) = TamanoPantalla;
-        return Distribuciones.Crear(distribucion, Textos.T("temaNuevo"), _sensores.Sensores, ancho, alto);
+        return Distribuciones.Crear(
+            distribucion,
+            Textos.T("temaNuevo"),
+            _sensores.Sensores,
+            ancho,
+            alto,
+            Textos.T("capa.cargaCpu"),
+            Textos.T("capa.firma"));
     }
 
     public AlmacenTemas Temas { get; }
@@ -84,7 +91,13 @@ internal sealed class Nucleo : IDisposable
                 return;
             }
             var sensores = await EsperarSensoresAsync().ConfigureAwait(true);
-            var tema = Temas.Primero() ?? Temas.Crear(TemasIniciales.Plantilla(sensores, _panel?.Ancho ?? TemasIniciales.AnchoBase, _panel?.Alto ?? TemasIniciales.AltoBase));
+            var tema = Temas.Primero() ?? Temas.Crear(TemasIniciales.Plantilla(
+                sensores,
+                _panel?.Ancho ?? TemasIniciales.AnchoBase,
+                _panel?.Alto ?? TemasIniciales.AltoBase,
+                Textos.T("capa.cargaCpu"),
+                Textos.T("capa.firma"),
+                Textos.T("temaPlantilla")));
             CambiarAjustes(a => a with { TemaActivo = tema.Id });
             Motor.UsarTema(tema.Tema, tema.Carpeta);
             TemasCambiaron?.Invoke();

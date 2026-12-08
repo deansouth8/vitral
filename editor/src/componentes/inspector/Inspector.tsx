@@ -1,17 +1,15 @@
-import { IconClock, IconUpload } from "@tabler/icons-react";
+import { IconUpload } from "@tabler/icons-react";
 import { useEffect, useRef, useState } from "react";
 import { cambiar, editarTema, obtener, useEstado } from "../../estado/tienda";
 import { useT } from "../../i18n";
 import { importarArchivo } from "../../importar/importar";
 import { enviar } from "../../puente/puente";
 import { DISTRIBUCIONES, distribucionDe, marcoDe, tamanoDelFondo } from "../../tema/distribuciones";
-import type { AjusteFondo, Capa, Distribucion, EstiloFondoReloj } from "../../tema/tipos";
+import type { AjusteFondo, Capa, Distribucion } from "../../tema/tipos";
 import { SelectorColor } from "../ui/Color";
 import { CampoTexto, Deslizador, Segmentos, Selector } from "../ui/Controles";
 import { ID_FONDO } from "../PanelCapas";
-import { CamposEspejo, CamposMedidor, CamposReloj, CamposSensor, CamposTexto } from "./Campos";
-
-const ESTILOS_RELOJ: EstiloFondoReloj[] = ["Cronografo", "Orbital", "Radar", "Minimal", "Matriz"];
+import { CamposEsfera, CamposEspejo, CamposMedidor, CamposReloj, CamposSensor, CamposTexto } from "./Campos";
 
 function CamposFondo() {
   const t = useT();
@@ -52,55 +50,7 @@ function CamposFondo() {
         <IconUpload size={16} aria-hidden />
         {t("fondo.cambiar")}
       </button>
-      <button
-        type="button"
-        onClick={() =>
-          editarTema((tm) => ({
-            ...tm,
-            fondo: {
-              ...tm.fondo,
-              tipo: tm.fondo.tipo === "Reloj" ? "Color" : "Reloj",
-              estiloReloj: tm.fondo.estiloReloj ?? "Cronografo",
-              colorAcento: tm.fondo.colorAcento ?? "#6ea8ff",
-            },
-          }))
-        }
-        className={`flex h-9 items-center justify-center gap-2 rounded-control border text-[13px] ${
-          fondo.tipo === "Reloj"
-            ? "border-acento bg-acento/15 text-acento"
-            : "border-borde text-texto-2 hover:border-borde-fuerte hover:text-texto"
-        }`}
-      >
-        <IconClock size={16} aria-hidden />
-        {t("fondo.usarReloj")}
-      </button>
       <p className="text-[12px] leading-snug text-texto-3">{t("fondo.formatos")}</p>
-      {fondo.tipo === "Reloj" && (
-        <>
-          <div className="flex flex-col gap-1.5">
-            <span className="text-texto-2">{t("fondo.estiloReloj")}</span>
-            <div role="radiogroup" aria-label={t("fondo.estiloReloj")} className="grid grid-cols-2 gap-1.5">
-              {ESTILOS_RELOJ.map((est) => (
-                <button
-                  key={est}
-                  type="button"
-                  role="radio"
-                  aria-checked={(fondo.estiloReloj ?? "Cronografo") === est}
-                  onClick={() => editarTema((tm) => ({ ...tm, fondo: { ...tm.fondo, estiloReloj: est } }))}
-                  className="h-8 rounded-control border border-borde px-2 text-[12px] text-texto-2 hover:text-texto aria-checked:border-borde-fuerte aria-checked:bg-realce aria-checked:text-texto"
-                >
-                  {t(`fondo.reloj.${est}`)}
-                </button>
-              ))}
-            </div>
-          </div>
-          <SelectorColor
-            etiqueta={t("fondo.acento")}
-            valor={fondo.colorAcento ?? "#6ea8ff"}
-            onCambio={(colorAcento) => editarTema((tm) => ({ ...tm, fondo: { ...tm.fondo, colorAcento } }))}
-          />
-        </>
-      )}
       {importando && (
         <div className="flex flex-col gap-1.5" role="status">
           <span className="text-texto-2">{importando.mensaje}</span>
@@ -137,7 +87,7 @@ function CamposFondo() {
           onCambio={(radioMarco) => editarTema((tm) => ({ ...tm, fondo: { ...tm.fondo, radioMarco } }))}
         />
       )}
-      {fondo.tipo !== "Color" && fondo.tipo !== "Reloj" && (
+      {fondo.tipo !== "Color" && (
         <Segmentos<AjusteFondo>
           etiqueta={t("fondo.ajuste")}
           valor={fondo.ajuste}
@@ -208,7 +158,7 @@ export function CamposPantalla() {
 }
 
 function claveLegibilidad(capa: Capa | null): string | null {
-  if (!capa || capa.tipo === "medidor" || capa.tipo === "espejo") return null;
+  if (!capa || capa.tipo === "medidor" || capa.tipo === "espejo" || capa.tipo === "esfera") return null;
   const etiqueta = capa.tipo === "sensor" ? `${capa.etiqueta}|${capa.tamanoEtiqueta}|${capa.posicionEtiqueta}|${capa.fuenteEtiqueta}` : "";
   const extra = capa.tipo === "texto"
     ? capa.texto
@@ -247,6 +197,7 @@ export function Inspector() {
             {capa.tipo === "texto" && <CamposTexto capa={capa} />}
             {capa.tipo === "medidor" && <CamposMedidor capa={capa} />}
             {capa.tipo === "reloj" && <CamposReloj capa={capa} />}
+            {capa.tipo === "esfera" && <CamposEsfera capa={capa} />}
             {capa.tipo === "espejo" && <CamposEspejo capa={capa} />}
           </>
         ) : (

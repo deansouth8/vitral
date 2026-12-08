@@ -13,9 +13,14 @@ public static class ValidadorTemas
         ArgumentNullException.ThrowIfNull(tema);
         var ancho = Math.Clamp(tema.Ancho, 64, 4096);
         var alto = Math.Clamp(tema.Alto, 64, 4096);
+        var fondoEntrada = tema.Fondo ?? new Fondo();
+        var listaEntrada = (tema.Capas ?? []).Where(c => c is not null);
+        if (fondoEntrada.Tipo == TipoFondo.Reloj)
+        {
+            listaEntrada = listaEntrada.Prepend(MigrarFondoReloj(fondoEntrada, ancho, alto));
+        }
         var ids = new HashSet<string>(StringComparer.Ordinal);
-        var capas = (tema.Capas ?? [])
-            .Where(c => c is not null)
+        var capas = listaEntrada
             .Take(MaximoCapas)
             .Select(c => NormalizarCapa(c, ancho, alto, ids))
             .ToList();
@@ -26,8 +31,46 @@ public static class ValidadorTemas
             Nombre = Recortar(tema.Nombre, LargoMaximoNombre, "Tema sin nombre"),
             Ancho = ancho,
             Alto = alto,
-            Fondo = NormalizarFondo(tema.Fondo ?? new Fondo(), ancho, alto),
+            Fondo = NormalizarFondo(fondoEntrada, ancho, alto),
             Capas = capas,
+        };
+    }
+
+    private static CapaEsfera MigrarFondoReloj(Fondo fondo, int ancho, int alto)
+    {
+        var estilo = fondo.EstiloReloj is { } e && Enum.IsDefined(e) ? e : EstiloFondoReloj.Cronografo;
+        var acento = Color(fondo.ColorAcento, "#6ea8ff");
+        var colorFondo = Color(fondo.Color, "#0d0f14");
+        var marco = NormalizarMarco(fondo.Marco, ancho, alto);
+        var areaX = marco?.X ?? 0f;
+        var areaY = marco?.Y ?? 0f;
+        var areaW = marco?.Ancho ?? ancho;
+        var areaH = marco?.Alto ?? alto;
+        var tamano = MathF.Round(Math.Min(areaW, areaH) * 0.88f);
+        var (hora, minuto, marcas, opacidad) = estilo switch
+        {
+            EstiloFondoReloj.Orbital => ("#ff9d2e", "#88f3ff", "#d8e4ff", 35),
+            EstiloFondoReloj.Radar => ("#ffffff", "#9efcd0", acento, 35),
+            EstiloFondoReloj.Minimal => ("#f4efe6", "#f4efe6", "#f4efe6", 35),
+            EstiloFondoReloj.Matriz => ("#ffffff", "#f0a6ff", acento, 35),
+            _ => ("#f4efe6", "#e6ebf5", "#9aa3b5", 45),
+        };
+        return new CapaEsfera
+        {
+            Id = "cfdial01",
+            Nombre = "Clockface",
+            Visible = true,
+            X = MathF.Round(areaX + ((areaW - tamano) / 2f)),
+            Y = MathF.Round(areaY + ((areaH - tamano) / 2f)),
+            Estilo = estilo,
+            Tamano = tamano,
+            ColorAcento = acento,
+            ColorHora = hora,
+            ColorMinuto = minuto,
+            ColorMarcas = marcas,
+            ColorFondo = colorFondo,
+            OpacidadFondo = opacidad,
+            Rotacion = 0,
         };
     }
 
@@ -60,7 +103,7 @@ public static class ValidadorTemas
     private static Fondo NormalizarFondo(Fondo fondo, int ancho, int alto)
     {
         var archivo = ArchivoSeguro(fondo.Archivo);
-        var tipo = fondo.Tipo is TipoFondo.Imagen or TipoFondo.Animacion && archivo is null ? TipoFondo.Color : fondo.Tipo;
+        var tipo = fondo.Tipo is TipoFondo.Imagen or TipoFondo.Animacion && archivo is not null ? fondo.Tipo : TipoFondo.Color;
         var marco = NormalizarMarco(fondo.Marco, ancho, alto);
         var lado = marco is null ? Math.Min(ancho, alto) : Math.Min(marco.Ancho, marco.Alto);
         return fondo with
@@ -71,8 +114,8 @@ public static class ValidadorTemas
             Ajuste = Enum.IsDefined(fondo.Ajuste) ? fondo.Ajuste : AjusteFondo.Cubrir,
             Marco = marco,
             RadioMarco = Limitar(fondo.RadioMarco, 0, lado / 2),
-            EstiloReloj = Enum.IsDefined(fondo.EstiloReloj) ? fondo.EstiloReloj : EstiloFondoReloj.Cronografo,
-            ColorAcento = Color(fondo.ColorAcento, "#6ea8ff"),
+            EstiloReloj = null,
+            ColorAcento = null,
         };
     }
 
@@ -135,6 +178,7 @@ public static class ValidadorTemas
                 Fuente = Render.Fuentes.Normalizar(r.Fuente),
                 Alineacion = Enum.IsDefined(r.Alineacion) ? r.Alineacion : Alineacion.Centro,
             },
+            CapaEsfera f => NormalizarEsfera(f),
             CapaEspejo e => NormalizarEspejo(e),
             _ => baseNormal,
         };
@@ -162,6 +206,19 @@ public static class ValidadorTemas
             Formato = Enum.IsDefined(m.Formato) ? m.Formato : FormatoValor.Corto,
         };
     }
+
+    private static CapaEsfera NormalizarEsfera(CapaEsfera f) => f with
+    {
+        Estilo = Enum.IsDefined(f.Estilo) ? f.Estilo : EstiloFondoReloj.Cronografo,
+        Tamano = Limitar(f.Tamano, 64, 2048),
+        ColorAcento = Color(f.ColorAcento, "#6ea8ff"),
+        ColorHora = Color(f.ColorHora, "#f4efe6"),
+        ColorMinuto = Color(f.ColorMinuto, "#e6ebf5"),
+        ColorMarcas = Color(f.ColorMarcas, "#9aa3b5"),
+        ColorFondo = Color(f.ColorFondo, "#0b0e14"),
+        OpacidadFondo = Math.Clamp(f.OpacidadFondo, 0, 100),
+        Rotacion = Render.AjustesSalida.NormalizarRotacion(f.Rotacion),
+    };
 
     private static CapaEspejo NormalizarEspejo(CapaEspejo e)
     {

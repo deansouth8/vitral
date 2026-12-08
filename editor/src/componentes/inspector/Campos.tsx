@@ -4,7 +4,7 @@ import { useT } from "../../i18n";
 import { textoSensor } from "../../tema/formato";
 import { FUENTES } from "../../tema/fuentes";
 import { actualizarCapa } from "../../tema/operaciones";
-import type { AjusteFondo, Alineacion, Capa, CapaEspejo, CapaMedidor, CapaReloj, CapaSensor, CapaTexto, FormatoReloj, FormatoValor, PosicionEtiqueta } from "../../tema/tipos";
+import type { AjusteFondo, Alineacion, Capa, CapaEsfera, CapaEspejo, CapaMedidor, CapaReloj, CapaSensor, CapaTexto, EstiloFondoReloj, FormatoReloj, FormatoValor, PosicionEtiqueta } from "../../tema/tipos";
 import { SelectorColor } from "../ui/Color";
 import { Campo, CampoNumero, CampoTexto, Casilla, Deslizador, Segmentos, Selector } from "../ui/Controles";
 import { BuscadorSensor } from "./BuscadorSensor";
@@ -202,6 +202,78 @@ export function CamposMedidor({ capa }: { capa: CapaMedidor }) {
           <SelectorFuente etiqueta={t("inspector.fuente")} valor={capa.fuente} muestra="38%" onCambio={(fuente) => cambiar({ fuente })} />
         </>
       )}
+    </>
+  );
+}
+
+const ESTILOS_ESFERA: EstiloFondoReloj[] = ["Cronografo", "Orbital", "Radar", "Minimal", "Matriz"];
+
+export function CamposEsfera({ capa }: { capa: CapaEsfera }) {
+  const t = useT();
+  const cambiar = useCambiar(capa);
+  const temaAncho = useEstado((e) => e.tema?.ancho ?? 640);
+  const temaAlto = useEstado((e) => e.tema?.alto ?? 480);
+  const maxTamano = Math.max(temaAncho, temaAlto);
+
+  return (
+    <>
+      <div className="flex flex-col gap-1.5">
+        <span className="text-texto-2">{t("esfera.estilo")}</span>
+        <div role="radiogroup" aria-label={t("esfera.estilo")} className="grid grid-cols-2 gap-1.5">
+          {ESTILOS_ESFERA.map((est) => (
+            <button
+              key={est}
+              type="button"
+              role="radio"
+              aria-checked={capa.estilo === est}
+              onClick={() => cambiar({ estilo: est })}
+              className="h-8 rounded-control border border-borde px-2 text-[12px] text-texto-2 hover:text-texto aria-checked:border-borde-fuerte aria-checked:bg-realce aria-checked:text-texto"
+            >
+              {t(`esfera.estilo.${est}`)}
+            </button>
+          ))}
+        </div>
+      </div>
+      <Deslizador etiqueta={t("inspector.tamano")} valor={capa.tamano} min={64} max={maxTamano} paso={2} unidad=" px" onCambio={(tamano) => cambiar({ tamano })} />
+      <button
+        type="button"
+        onClick={() => cambiar({ x: Math.round((temaAncho - capa.tamano) / 2), y: Math.round((temaAlto - capa.tamano) / 2) })}
+        className="h-8 rounded-control border border-borde px-2 text-[12px] text-texto-2 hover:border-borde-fuerte hover:bg-realce hover:text-texto"
+      >
+        {t("esfera.centrar")}
+      </button>
+      <Segmentos<string>
+        etiqueta={t("esfera.rotacion")}
+        valor={String(capa.rotacion)}
+        onCambio={(v) => cambiar({ rotacion: Number(v) })}
+        opciones={[
+          { valor: "0", texto: "0°" },
+          { valor: "90", texto: "90°" },
+          { valor: "180", texto: "180°" },
+          { valor: "270", texto: "270°" },
+        ]}
+      />
+      <Seccion titulo={t("esfera.colores")}>
+        <SelectorColor etiqueta={t("esfera.colorAcento")} valor={capa.colorAcento} onCambio={(colorAcento) => cambiar({ colorAcento })} />
+        <SelectorColor etiqueta={t("esfera.colorHora")} valor={capa.colorHora} onCambio={(colorHora) => cambiar({ colorHora })} />
+        <SelectorColor etiqueta={t("esfera.colorMinuto")} valor={capa.colorMinuto} onCambio={(colorMinuto) => cambiar({ colorMinuto })} />
+        <SelectorColor etiqueta={t("esfera.colorMarcas")} valor={capa.colorMarcas} onCambio={(colorMarcas) => cambiar({ colorMarcas })} />
+      </Seccion>
+      <Seccion titulo={t("esfera.fondo")}>
+        <Deslizador etiqueta={t("esfera.opacidadFondo")} valor={capa.opacidadFondo} min={0} max={100} paso={5} unidad=" %" onCambio={(opacidadFondo) => cambiar({ opacidadFondo })} />
+        {capa.opacidadFondo > 0 && (
+          <>
+            <SelectorColor etiqueta={t("esfera.colorFondo")} valor={capa.colorFondo} onCambio={(colorFondo) => cambiar({ colorFondo })} />
+            <button
+              type="button"
+              onClick={() => cambiar({ opacidadFondo: 0 })}
+              className="h-8 rounded-control border border-borde px-2 text-[12px] text-texto-2 hover:border-borde-fuerte hover:text-texto"
+            >
+              {t("esfera.transparente")}
+            </button>
+          </>
+        )}
+      </Seccion>
     </>
   );
 }
